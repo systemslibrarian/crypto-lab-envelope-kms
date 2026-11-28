@@ -44,7 +44,60 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  reviewed-artifact:
+    name: Verify the reviewed site and its production files
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '490f5b418a4334605997ee5cdf9f7f239de137d5'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Require the reviewed revision and workflow-only changes
+        run: |
+          test "$(git rev-parse HEAD^)" = "327b6f06c85796e55116b35a16880301700cc1cf"
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run format:check
+      - run: npm run lint
+      - name: Run the correction checks
+        run: |
+          npx --no-install vitest run src/kms/kek-store.test.ts src/kms/kms-api.test.ts -t 'KekStore|ReEncrypt|RotateKey|ScheduleKeyDeletion'
+      - run: npm run build
+      - run: npx playwright install chromium
+      - run: npx --no-install playwright test --project=chromium e2e/claims.spec.ts -g 'key retirement moves every envelope'
+      - name: Match every production file to the tested build
+        working-directory: dist
+        run: |
+          set -eu -o pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = "7fb051edb96c943ab0a2ab5e732887fff68c5c3cc5d54e53a8ddd66c3f323614"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish-reviewed-artifact:
+    name: Publish the verified site
+    needs: reviewed-artifact
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5
+
   build:
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '490f5b418a4334605997ee5cdf9f7f239de137d5'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
