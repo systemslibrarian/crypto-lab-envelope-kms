@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KekStore } from './kek-store';
 
 let store: KekStore;
@@ -45,13 +45,27 @@ describe('KekStore', () => {
     expect(m2.some((b) => b !== 0xff)).toBe(true);
   });
 
-  it('schedule deletion sets all versions to decrypt-only with notAfter', () => {
+  it('schedule deletion marks all versions pending and permits only reads until the deadline', () => {
     const { keyId } = store.createKey();
     store.rotateKey(keyId);
     store.scheduleDeletion(keyId, 7);
     const meta = store.exportMetadata().find((k) => k.keyId === keyId)!;
     expect(meta.scheduledDeletionAt).toBeDefined();
-    expect(meta.versions.every((v) => v.status === 'decrypt-only')).toBe(true);
+    expect(
+      meta.versions.every(
+        (v) => v.status === 'pending-deletion' && v.notAfter === meta.scheduledDeletionAt,
+      ),
+    ).toBe(true);
+    expect(() => store.rotateKey(keyId)).toThrow(/pending deletion/);
+    expect(() => store.getMaterialForWrap(keyId)).toThrow(/No active/);
+    expect(store.getMaterialForUnwrap(keyId, 1)).toHaveLength(32);
+    const time = vi.spyOn(Date, 'now').mockReturnValue(Date.parse(meta.scheduledDeletionAt!));
+    try {
+      store.scheduleDeletion(keyId, 14);
+      expect(() => store.getMaterialForUnwrap(keyId, 2)).toThrow(/outside grace/);
+    } finally {
+      time.mockRestore();
+    }
     expect(() => store.getCurrentVersion(keyId)).toThrow();
   });
 

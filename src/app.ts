@@ -378,7 +378,7 @@ function scenariosPanel(): string {
     {
       id: 'breach',
       title: 'Breach Response',
-      copy: 'Rotate, re-wrap existing envelopes, then schedule the compromised version for deletion.',
+      copy: 'Move the selected key’s envelopes to a replacement KEK, then retire all versions of the old key.',
       tone: 'crimson',
     },
   ];
@@ -430,7 +430,7 @@ function appMarkup(): string {
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
-      <p class="cl-hero-why-text">This is how AWS, GCP, Azure, and Vault KMS work under the hood. Getting the key hierarchy, rotation, and tamper-evident audit right is what keeps a breach of one layer from decrypting everything.</p>
+      <p class="cl-hero-why-text">Compare the lab with selected public APIs from AWS, Google Cloud, Azure, and Vault. The browser model illustrates envelope encryption and key lifecycles. Provider internals and service guarantees are outside its scope.</p>
     </aside>
   </header>
 
@@ -700,17 +700,21 @@ async function runPreset(name: string) {
   }
   if (name === 'breach') {
     const keyId = activeKeyId() ?? (await kmsApi.CreateKey('AES256', 'breach-response')).keyId;
-    state.keyId = keyId;
-    // Rotate first to create a new active version, then re-wrap envelopes to it,
-    // then schedule deletion so the old version enters its grace window.
-    const rotated = await kmsApi.RotateKey(keyId, 'breach-response');
-    if (state.envelopes.length) {
-      const latest = state.envelopes[state.envelopes.length - 1];
-      state.envelopes[state.envelopes.length - 1] = await rewrapEnvelope(latest, keyId);
-    }
+    const replacement = await kmsApi.CreateKey('AES256', 'breach-response');
+    const affected = state.envelopes.filter((envelope) => envelope.kekId === keyId);
+    const migrated = new Map(
+      await Promise.all(
+        affected.map(
+          async (envelope) =>
+            [envelope, await rewrapEnvelope(envelope, replacement.keyId)] as const,
+        ),
+      ),
+    );
+    state.envelopes = state.envelopes.map((envelope) => migrated.get(envelope) ?? envelope);
+    state.keyId = replacement.keyId;
     await kmsApi.ScheduleKeyDeletion(keyId, 7, 'breach-response');
     state.timeline.push(
-      `Preset Breach Response -> rotate to v${rotated.version}, re-wrap, schedule deletion (7 days)`,
+      `Preset Breach Response -> moved ${migrated.size} envelope(s) to the replacement KEK; all versions of the old key are pending deletion (7 days)`,
     );
   }
 }

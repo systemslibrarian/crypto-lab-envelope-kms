@@ -52,15 +52,15 @@ export function renderHierarchyView(keys: KekMetadata[], envelopes: EnvelopeReco
   const keyNodes = keys
     .map((k, i) => {
       const y = kekStartY + i * kekRowH;
-      const activeVersion =
-        k.versions.find((v) => v.status === 'active')?.version ?? k.versions[0]?.version ?? 1;
+      const activeVersion = k.versions.find((v) => v.status === 'active')?.version;
+      const versionLabel = activeVersion === undefined ? 'no active version' : `v${activeVersion}`;
       const versionsText = k.versions.map((v) => `v${v.version}·${v.status}`).join('  ');
       const label = truncate(escapeText(k.keyId), 32);
       return `
         <line x1="${rootCenterX}" y1="${rootY + rootHeight}" x2="${rootCenterX}" y2="${y + 18}" class="edge" />
         <line x1="${rootCenterX}" y1="${y + 18}" x2="${colKekX}" y2="${y + 18}" class="edge" />
         <rect x="${colKekX}" y="${y}" width="${colKekW}" height="36" rx="6" class="node-kek" />
-        <text x="${colKekX + 14}" y="${y + 16}" class="node-text">${label} · v${activeVersion}</text>
+        <text x="${colKekX + 14}" y="${y + 16}" class="node-text">${label} · ${versionLabel}</text>
         <text x="${colKekX + 14}" y="${y + 30}" class="node-subtext">${escapeText(versionsText)}</text>
       `;
     })

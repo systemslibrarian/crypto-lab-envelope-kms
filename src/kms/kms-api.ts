@@ -179,8 +179,12 @@ export class KmsApi {
         input.sourceKek.kekVersion,
       );
       plaintextDEK = aesKwUnwrap(sourceMaterial, input.wrappedDEK);
-      const destVersion = input.destKek.version ?? kekStore.getCurrentVersion(input.destKek.keyId);
-      const destMaterial = kekStore.getMaterialForUnwrap(input.destKek.keyId, destVersion);
+      const { material: destMaterial, version: destVersion } = kekStore.getMaterialForWrap(
+        input.destKek.keyId,
+      );
+      if (input.destKek.version !== undefined && input.destKek.version !== destVersion) {
+        throw new Error('ReEncrypt requires an active destination KEK version');
+      }
       const wrappedDEK = aesKwWrap(destMaterial, plaintextDEK);
       auditLog.append({
         operation: 'ReEncrypt',

@@ -49,6 +49,7 @@ export class KekStore {
 
   rotateKey(keyId: string): { keyId: string; version: number } {
     const record = this.mustGetRecord(keyId);
+    if (record.scheduledDeletionAt) throw new Error('Cannot rotate a KEK pending deletion');
     const now = new Date().toISOString();
     for (const v of record.versions) {
       if (v.status === 'active') v.status = 'decrypt-only';
@@ -65,12 +66,15 @@ export class KekStore {
 
   scheduleDeletion(keyId: string, windowDays: number): void {
     const record = this.mustGetRecord(keyId);
+    if (record.scheduledDeletionAt) return;
+    if (!Number.isSafeInteger(windowDays) || windowDays < 1) {
+      throw new Error('Deletion window must be a positive whole number of days');
+    }
+    const deadline = new Date(Date.now() + windowDays * 24 * 60 * 60 * 1000).toISOString();
     record.deletionWindowDays = windowDays;
-    record.scheduledDeletionAt = new Date(
-      Date.now() + windowDays * 24 * 60 * 60 * 1000,
-    ).toISOString();
+    record.scheduledDeletionAt = deadline;
     for (const v of record.versions) {
-      if (v.status === 'active') v.status = 'decrypt-only';
+      v.status = 'pending-deletion';
       v.notAfter = record.scheduledDeletionAt;
     }
   }
@@ -91,7 +95,7 @@ export class KekStore {
 
   getMaterialForUnwrap(keyId: string, version: number): Uint8Array {
     const v = this.mustGetVersion(keyId, version);
-    if (v.notAfter && Date.now() > new Date(v.notAfter).getTime()) {
+    if (v.notAfter && Date.now() >= new Date(v.notAfter).getTime()) {
       throw new Error(`KEK ${keyId} version ${version} is outside grace period`);
     }
     return v.material.slice();

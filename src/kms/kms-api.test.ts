@@ -126,6 +126,25 @@ describe('KmsApi', () => {
     expect(Array.from(recovered)).toEqual(Array.from(expected));
   });
 
+  it('ReEncrypt writes only to the active destination version', async () => {
+    const { keyId } = await kmsApi.CreateKey('AES256');
+    const dk = await kmsApi.GenerateDataKey(keyId, 32);
+    const source = { wrappedDEK: dk.wrappedDEK, sourceKek: dk };
+    const rotated = await kmsApi.RotateKey(keyId);
+    const current = await kmsApi.ReEncrypt({
+      ...source,
+      destKek: { keyId, version: rotated.version },
+    });
+    expect(await kmsApi.Decrypt(current)).toEqual(dk.plaintextDEK);
+    await expect(
+      kmsApi.ReEncrypt({ ...source, destKek: { keyId, version: dk.kekVersion } }),
+    ).rejects.toThrow(/active destination/);
+    await kmsApi.ScheduleKeyDeletion(keyId, 7);
+    await expect(
+      kmsApi.ReEncrypt({ ...source, destKek: { keyId, version: rotated.version } }),
+    ).rejects.toThrow(/No active/);
+  });
+
   it('ReEncrypt zeroizes an unwrapped DEK when the destination lookup fails', async () => {
     const src = await kmsApi.CreateKey('AES256', 'src');
     const dk = await kmsApi.GenerateDataKey(src.keyId, 32, 'test');

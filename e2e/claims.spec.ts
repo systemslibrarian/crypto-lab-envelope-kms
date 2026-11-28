@@ -761,7 +761,7 @@ test.describe('Envelope KMS — page claims', () => {
 
     await page.locator('.preset-btn[data-preset="breach"]').click();
     await expect(page.locator('.timeline li').last()).toHaveText(
-      /^Preset Breach Response -> rotate to v\d+, re-wrap, schedule deletion \(7 days\)$/,
+      /^Preset Breach Response -> moved \d+ envelope\(s\) to the replacement KEK; all versions of the old key are pending deletion \(7 days\)$/,
     );
     const ops = (await auditRows(page)).map((r) => r.operation);
     expect(ops).toContain('RotateKey');
@@ -1271,4 +1271,17 @@ test.describe('Bounded key-handle state-search claims', () => {
     await expect(page.locator('#state-search-witness li')).toHaveCount(0);
     await expect(page.locator('#state-search-escaped-key')).toHaveCount(0);
   });
+});
+
+test('key retirement moves every envelope and keeps the replacement active', async ({ page }) => {
+  await load(page);
+  await resetAll(page);
+  await page.locator('.preset-btn[data-preset="hello"]').click();
+  await page.locator('#seal-btn').click();
+  await expect(page.locator('.key-status-meta')).toHaveText('2 envelopes');
+  await page.locator('.preset-btn[data-preset="breach"]').click();
+  await expect(page.locator('.timeline li').last()).toContainText('moved 2 envelope(s)');
+  await expect(page.getByText(/· no active version/)).toBeVisible();
+  await page.locator('#seal-btn').click();
+  await expect(page.locator('.key-status-meta')).toHaveText('3 envelopes');
 });
