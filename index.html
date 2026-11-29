@@ -276,7 +276,11 @@
                   Key-handle wrap, unwrap and byte-returning decrypt all run real RFC 3394 AES-KW;
                   every recovered key is confirmed against an independent AES-GCM challenge.
                 </li>
-                <li>In-memory DEK zeroization before discard.</li>
+                <li>
+                  The live DEK <code>Uint8Array</code> is overwritten before discard. The wrap
+                  visualizer deliberately retains a pre-wipe hex string for teaching; this is not a
+                  complete browser-memory erasure guarantee.
+                </li>
               </ul>
             </div>
             <div>

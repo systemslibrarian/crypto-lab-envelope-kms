@@ -1976,6 +1976,36 @@ html[data-theme='light'] .seal-input {
   font-size: 12px;
 }
 
+#envelope-property-boundaries > p,
+#envelope-property-boundaries > h3 {
+  margin-top: 14px;
+}
+
+#envelope-property-boundaries > h3 {
+  color: var(--text-hi);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.wrap-equality-outcome {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 14px;
+  border-left: 3px solid var(--teal);
+  background-color: rgba(53, 214, 187, 0.06);
+}
+
+.wrap-equality-outcome p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.wrap-equality-outcome code {
+  overflow-wrap: anywhere;
+}
+
 .cross-tenant-result {
   margin-top: 12px;
   display: grid;

@@ -304,9 +304,14 @@ test.describe('Envelope KMS — page claims', () => {
 
     // Step 1 shows the first 16 bytes of the plaintext DEK.
     expect(steps.dek).toMatch(/^[0-9a-f]{32}$/);
-    // Step 4 shows the SAME DEK, struck through, because it was zeroized.
+    // Step 4 shows the SAME pre-wipe hex snapshot struck through. The live
+    // Uint8Array was zeroized; the lesson explicitly discloses that this
+    // immutable teaching string remains.
     expect(steps.zeroized).toBe(steps.dek);
     await expect(page.locator('.wrap-hex.zeroized')).toHaveCount(1);
+    await expect(page.locator('.wrap-step[data-step="4"] .wrap-note')).toContainText(
+      'retained display snapshot',
+    );
 
     // Steps 2 and 3 are the real ciphertext and wrappedDEK — byte-for-byte the
     // values the Envelope Inspector renders as base64.
@@ -323,6 +328,53 @@ test.describe('Envelope KMS — page claims', () => {
     expect(steps.step2note).toContain(`"${CONTEXT}"`);
     expect(steps.step3note).toContain(`${insp.kekId}@${insp.kekVersion}`);
     expect(steps.step3note).toContain('40B');
+  });
+
+  test('deterministic wrapping and envelope-property boundaries are visible and measured', async ({
+    page,
+  }) => {
+    await load(page);
+    const panel = page.locator('#envelope-property-boundaries');
+    await expect(panel).toContainText('joint-binding');
+    await expect(panel).toContainText('soundness');
+    await expect(panel).toContainText('unlinkability');
+    await expect(panel).toContainText('robustness');
+    await expect(panel).toContainText('monitor or rate-limit');
+    await expect(panel).toContainText('per key');
+    await expect(panel).toContainText('Portable wrapped keys need authenticated attributes');
+    await expect(panel).toContainText('API resemblance is not proof inheritance');
+    await expect(panel).toContainText('domain-management protocol');
+    await expect(panel.locator('tbody tr')).toHaveCount(3);
+
+    await page.locator('#wrap-equality-run').click();
+    const result = page.locator('#wrap-equality-result');
+    await expect(result).toContainText('identical 40-byte wraps');
+    await expect(result).toContainText('Fresh DEK: different wrap');
+    await expect(result).toContainText('fresh KEK: different wrap');
+    const displayed = await result.locator('code').allInnerTexts();
+    expect(displayed).toHaveLength(2);
+    expect(displayed[0]).toBe(displayed[1]);
+
+    await expect(panel.locator('a[href="https://eprint.iacr.org/2023/1727"]')).toHaveCount(1);
+    await expect(panel.locator('a[href="https://doi.org/10.6028/NIST.SP.800-38F"]')).toHaveCount(1);
+    await expect(panel.locator('a[href="https://doi.org/10.1109/CSF.2019.00012"]')).toHaveCount(1);
+    await expect(panel.locator('a[href="https://doi.org/10.1145/3319535.3354228"]')).toHaveCount(1);
+  });
+
+  test('the provider table distinguishes Azure symmetric and asymmetric wrapping', async ({
+    page,
+  }) => {
+    await load(page);
+    const row = page.locator('.comparison-table tbody tr').filter({
+      has: page.getByRole('rowheader', { name: 'Key-protection algorithm' }),
+    });
+    await expect(row).toContainText('AES-KW for symmetric oct-HSM keys');
+    await expect(row).toContainText('RSA-OAEP for RSA keys');
+    await expect(
+      page.locator(
+        'a[href="https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/about-keys-details"]',
+      ),
+    ).toHaveCount(1);
   });
 
   test('the storage summary lists everything an open needs, and says context must match', async ({

@@ -3,7 +3,8 @@ import { disposeKeyEvolvingAuditPanel, keyEvolvingAuditPanel } from './ui/key-ev
 import { keyHandleSearchPanel } from './ui/key-handle-search';
 import { keyHandlesPanel } from './ui/key-handles';
 import { aeadOpen, aeadSeal } from './crypto/aead';
-import { decoder, encoder, zeroize } from './crypto/bytes';
+import { aesKwWrap } from './crypto/aes-kw';
+import { decoder, encoder, equalBytes, zeroize } from './crypto/bytes';
 import { runRfcVectors } from './crypto/rfc-vectors';
 import { open } from './envelope/open';
 import { rewrapEnvelope } from './envelope/rotate';
@@ -90,6 +91,14 @@ type WrapSnapshot = {
   kekVersion: number;
 };
 
+type WrapEqualityResult = {
+  sameInputMatches: boolean;
+  newDekDiffers: boolean;
+  newKekDiffers: boolean;
+  firstWrapHex: string;
+  repeatedWrapHex: string;
+};
+
 type AppState = {
   keyId: string | null;
   envelopes: EnvelopeRecord[];
@@ -99,6 +108,7 @@ type AppState = {
   plaintext: string;
   context: string;
   wrap: WrapSnapshot | null;
+  wrapEquality: WrapEqualityResult | null;
   crossTenant: { attempted: boolean; held: boolean; observed: string } | null;
   accessPolicy: AccessPolicyResult | null;
   deepOpen: boolean;
@@ -113,6 +123,7 @@ const state: AppState = {
   plaintext: 'Hello envelope world',
   context: 'tenant=acme',
   wrap: null,
+  wrapEquality: null,
   crossTenant: null,
   accessPolicy: null,
   deepOpen: false,
@@ -174,13 +185,13 @@ function comparisonPanel(): string {
           <th scope="col">Feature</th>
           <th scope="col">AWS KMS</th>
           <th scope="col">Google Cloud KMS</th>
-          <th scope="col">Azure Key Vault</th>
+          <th scope="col">Azure Key Vault / Managed HSM</th>
           <th scope="col">HashiCorp Vault (transit)</th>
         </tr>
       </thead>
       <tbody>
         <tr><th scope="row">Envelope pattern</th><td>Data keys via GenerateDataKey [1]</td><td>Envelope model in docs [2]</td><td>Wrap/unwrap key APIs [3]</td><td>Transit encrypt/decrypt [4]</td></tr>
-        <tr><th scope="row">Default symmetric algorithm</th><td>AES-256 for symmetric KMS keys [1]</td><td>AES-256 for software/HSM symmetric keys [2]</td><td>AES key wrap / RSA wrap options [3]</td><td>AES-GCM96 for transit data keys [4]</td></tr>
+        <tr><th scope="row">Key-protection algorithm</th><td>AES-256 for symmetric KMS keys [1]</td><td>AES-256 for software/HSM symmetric keys [2]</td><td>AES-KW for symmetric oct-HSM keys; RSA-OAEP for RSA keys [3]</td><td>AES-GCM96 for transit data keys [4]</td></tr>
         <tr><th scope="row">Rotation model</th><td>Automatic or on-demand key rotation [1]</td><td>Scheduled/manual version rotation [2]</td><td>Versioned keys with rotation policies [3]</td><td>Versioned key rotation endpoint [4]</td></tr>
         <tr><th scope="row">Audit integration</th><td>CloudTrail [1]</td><td>Cloud Audit Logs [2]</td><td>Azure Monitor diagnostics [3]</td><td>Audit devices [4]</td></tr>
         <tr><th scope="row">BYOK/HYOK support</th><td>BYOK import + external key store [1]</td><td>Import jobs + EKM [2]</td><td>BYOK and managed HSM options [3]</td><td>Customer-managed deployment [4]</td></tr>
@@ -188,7 +199,43 @@ function comparisonPanel(): string {
         <tr><th scope="row">Typical latency per call</th><td>Single-digit to low tens of ms [1]</td><td>Low tens of ms typical [2]</td><td>Single-digit to tens of ms [3]</td><td>Deployment dependent [4]</td></tr>
       </tbody>
     </table>
-    <p class="citations">[1] AWS KMS docs, [2] Google Cloud KMS docs, [3] Azure Key Vault docs, [4] Vault transit docs.</p>
+    <p class="citations">[1] AWS KMS docs, [2] Google Cloud KMS docs, [3] <a href="https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/about-keys-details">Azure Key Vault Managed HSM key types and algorithms</a>, [4] Vault transit docs.</p>
+  </section>`;
+}
+
+function envelopePropertyPanel(): string {
+  const result = state.wrapEquality;
+  const outcome = result
+    ? `<div id="wrap-equality-result" class="wrap-equality-outcome" role="status">
+        <p><strong>Same KEK + same DEK:</strong> ${result.sameInputMatches ? 'identical 40-byte wraps' : 'unexpected mismatch'}.</p>
+        <p><strong>Fresh DEK:</strong> ${result.newDekDiffers ? 'different wrap' : 'unexpected match'}; <strong>fresh KEK:</strong> ${result.newKekDiffers ? 'different wrap' : 'unexpected match'}.</p>
+        <p><code>${result.firstWrapHex.slice(0, 32)}…</code> ${result.sameInputMatches ? '=' : '≠'} <code>${result.repeatedWrapHex.slice(0, 32)}…</code></p>
+      </div>`
+    : '';
+
+  return `<section id="envelope-property-boundaries" class="panel" aria-labelledby="envelope-property-heading">
+    <h2 id="envelope-property-heading">What each layer actually binds</h2>
+    <p class="panel-lede">Passing the payload tag and the wrapped-key integrity check does not automatically give one indivisible, jointly authenticated envelope.</p>
+    <div class="table-scroll-hint" aria-hidden="true">← scroll →</div>
+    <table class="comparison-table property-matrix" tabindex="0" aria-label="Envelope encryption property boundaries">
+      <caption class="sr-only">Which values the payload AEAD, RFC 3394 key wrap, and this complete envelope authenticate.</caption>
+      <thead><tr><th scope="col">Layer</th><th scope="col">What is authenticated</th><th scope="col">What is not claimed</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Payload AES-GCM</th><td>Payload ciphertext and the exact context/AAD under the DEK</td><td>The wrapped DEK or its KEK reference</td></tr>
+        <tr><th scope="row">RFC 3394 AES-KW</th><td>The 32 DEK bytes under the selected KEK</td><td>Payload ciphertext, context, tenant, role, handle, or usage policy</td></tr>
+        <tr><th scope="row">This lab's whole envelope</th><td>Both component checks must pass during ordinary open</td><td>The stronger joint-binding, soundness, unlinkability, or robustness notions from the formal envelope-encryption model</td></tr>
+      </tbody>
+    </table>
+    <p>The construction here does not feed the context or payload ciphertext into the RFC 3394 wrap. If a DEK is disclosed, someone who knows it can create a new valid AES-GCM payload and reuse its unchanged wrapped DEK. That is why this lab does not claim the paper's stronger joint <code>(AAD, ciphertext)</code> integrity or robustness properties. An AEAD-based wrap can bind those values as associated data; other designs can wrap an explicit binding digest. See <a href="https://eprint.iacr.org/2023/1727">Hirose and Minematsu's formal envelope-encryption model</a>.</p>
+    <h3>AES-KW is deterministic</h3>
+    <p>RFC 3394 has no random nonce: under one KEK, the same DEK produces the same wrap and reveals equality. Fresh random per-object DEKs normally make accidental repeats unlikely, but do not change the primitive's deterministic rule.</p>
+    <button id="wrap-equality-run" class="chip" type="button">Run deterministic-wrap check</button>
+    ${outcome}
+    <p>Production unwrap endpoints should audit failed integrity checks and monitor or rate-limit repeated failures <strong>per key</strong>; one rejected classroom tamper is not the whole operational defense. See <a href="https://doi.org/10.6028/NIST.SP.800-38F">NIST SP 800-38F Appendix A</a>.</p>
+    <h3>Portable wrapped keys need authenticated attributes</h3>
+    <p>The key-handle exercises deliberately show that this 40-byte RFC 3394 blob contains only 32 key bytes plus the wrap integrity field. Caller-selected roles, permissions, security level, handle identity, and import template remain outside it. Fixed roles and a fixed unwrap template block the modeled browser traces, but a portable wrapped-key design must authenticate those attributes with the key material; it does not inherit that guarantee from AES-KW. See <a href="https://doi.org/10.1109/CSF.2019.00012">Dax et al.'s authenticated PKCS #11 wrapping policy</a>.</p>
+    <h3>API resemblance is not proof inheritance</h3>
+    <p>This teaching API resembles selected AWS KMS calls. It does not implement or inherit the EasyCrypt proof for AWS's domain-management protocol, distributed HSM trust updates, operator authorization, or ideal distributed-encryption refinement. See <a href="https://doi.org/10.1145/3319535.3354228">Almeida et al.</a></p>
   </section>`;
 }
 
@@ -286,7 +333,9 @@ function primerPanel(): string {
  * The wrap visualizer. Every hex string here is a REAL value computed in-browser
  * by the last seal (see onSeal): the random DEK, the AES-256-GCM ciphertext, and
  * the RFC 3394 wrappedDEK. The plaintext DEK is shown once and then struck
- * through, because the live copy was zeroized the instant the seal completed.
+ * through because the live Uint8Array was zeroized. The immutable hex string is
+ * retained deliberately as teaching/display data, so the UI must not describe
+ * the byte-array wipe as a complete browser-memory erasure guarantee.
  */
 function wrapVisualizer(): string {
   const w = state.wrap;
@@ -295,7 +344,7 @@ function wrapVisualizer(): string {
       <h2 id="wrapviz-heading">Watch the wrap</h2>
       <div class="empty-state">
         <p class="empty-title">Nothing sealed yet</p>
-        <p class="empty-copy">Create a KEK, then click <strong>Generate + Seal</strong>. This panel replays the four real steps a KMS performs: draw a DEK, encrypt data, wrap the DEK, and destroy the plaintext DEK.</p>
+        <p class="empty-copy">Create a KEK, then click <strong>Generate + Seal</strong>. This panel replays four real steps: draw a DEK, encrypt data, wrap the DEK, and overwrite the live plaintext-DEK byte array.</p>
       </div>
     </section>`;
   }
@@ -318,8 +367,9 @@ function wrapVisualizer(): string {
   return `<section class="panel wrap-viz" aria-labelledby="wrapviz-heading">
     <h2 id="wrapviz-heading">Watch the wrap</h2>
     <p class="panel-lede">A real replay of the seal you just ran. The ${gloss('DEK')} is used
-      <strong>twice</strong> — once to encrypt your data, once to be wrapped — then its plaintext copy
-      is destroyed. Every hex string below is the actual value your browser computed.</p>
+      <strong>twice</strong> — once to encrypt your data, once to be wrapped — then the live byte array
+      is overwritten. This teaching panel intentionally retains the pre-wipe hex string shown below;
+      browser strings, developer tools, and same-origin code are outside the wipe guarantee.</p>
     <ol class="wrap-steps" aria-label="Seal steps, one through four">
       ${step(
         1,
@@ -342,8 +392,8 @@ function wrapVisualizer(): string {
       ${step(
         4,
         `Zeroize the plaintext DEK`,
-        `<span class="sr-only">plaintext DEK destroyed: </span><code class="wrap-hex dek zeroized">${dekShort}</code>
-         <span class="wrap-note">the live DEK bytes were overwritten with zeros — only the wrapped copy survives</span>`,
+        `<span class="sr-only">live plaintext DEK byte array overwritten: </span><code class="wrap-hex dek zeroized">${dekShort}</code>
+         <span class="wrap-note">the live Uint8Array was overwritten with zeros; this struck-through hex is a retained display snapshot, not the wiped array</span>`,
       )}
     </ol>
     <p class="wrap-foot">What to keep: <strong>the ciphertext, tag, wrappedDEK,
@@ -478,6 +528,7 @@ function appMarkup(): string {
   ${renderHierarchyView(keys, state.envelopes)}
   <section class="panel"><h2>Envelope Inspector</h2><p class="panel-lede">The on-the-wire payload for the most recently sealed message. Click any field to copy. Values are shown in base64 — an encoding for display, not encryption: the AAD below is readable by anyone who holds the envelope.</p>${envelopeInspector(state.envelopes)}</section>
   ${accessPolicyPanel()}
+  ${envelopePropertyPanel()}
 
   <section class="panel deeper" aria-labelledby="deeper-heading">
     <h2 id="deeper-heading">Ready to go deeper?</h2>
@@ -538,6 +589,31 @@ async function onCreateKey() {
   state.timeline.push(`CreateKey -> ${created.keyId}@v${created.version}`);
 }
 
+function runWrapEqualityExperiment(): void {
+  const kek = crypto.getRandomValues(new Uint8Array(32));
+  const otherKek = crypto.getRandomValues(new Uint8Array(32));
+  const dek = crypto.getRandomValues(new Uint8Array(32));
+  const otherDek = crypto.getRandomValues(new Uint8Array(32));
+  try {
+    const first = aesKwWrap(kek, dek);
+    const repeated = aesKwWrap(kek, dek);
+    const newDek = aesKwWrap(kek, otherDek);
+    const newKek = aesKwWrap(otherKek, dek);
+    state.wrapEquality = {
+      sameInputMatches: equalBytes(first, repeated),
+      newDekDiffers: !equalBytes(first, newDek),
+      newKekDiffers: !equalBytes(first, newKek),
+      firstWrapHex: hex(first),
+      repeatedWrapHex: hex(repeated),
+    };
+  } finally {
+    zeroize(kek);
+    zeroize(otherKek);
+    zeroize(dek);
+    zeroize(otherDek);
+  }
+}
+
 /**
  * Instrumented seal — identical cryptography to envelope/seal.ts, but it captures
  * the REAL intermediate values (the random DEK, the ciphertext, the wrapped DEK)
@@ -595,7 +671,9 @@ async function onSeal() {
     state.crossTenant = null;
     state.timeline.push(`Seal -> ${envelope.kekId}@v${envelope.kekVersion} (ctx="${context}")`);
   } finally {
-    // Destroy the live plaintext DEK — only the wrapped copy survives.
+    // Wipe the live byte array. state.wrap intentionally retains an immutable
+    // hex display snapshot, which the lesson discloses instead of calling this
+    // a complete browser-memory erasure guarantee.
     zeroize(plaintextDEK);
   }
 }
@@ -833,6 +911,7 @@ function bind(root: HTMLElement): void {
     state.flow = 'GenerateDataKey';
     state.securityResults = {};
     state.wrap = null;
+    state.wrapEquality = null;
     state.crossTenant = null;
     state.accessPolicy = null;
     auditLog.clear();
@@ -848,6 +927,12 @@ function bind(root: HTMLElement): void {
     } catch (err) {
       handleError(err, 'access-policy');
     }
+    render(root);
+  });
+
+  root.querySelector('#wrap-equality-run')?.addEventListener('click', () => {
+    runWrapEqualityExperiment();
+    announce('Compared repeated and fresh AES key wraps');
     render(root);
   });
 
