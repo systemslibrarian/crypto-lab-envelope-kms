@@ -1,0 +1,26 @@
+[
+  {
+    "citation": "J. Schaad, R. Housley. Advanced Encryption Standard (AES) Key Wrap Algorithm. RFC 3394, 2002.",
+    "doi": "10.17487/RFC3394",
+    "catalogId": "CL30725",
+    "checkedUtc": "2026-12-21",
+    "label": "AES key wrap",
+    "note": "The wrapping algorithm used for the key-encryption-key and data-encryption-key hierarchy."
+  },
+  {
+    "citation": "R. Housley, M. Dworkin. Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm. RFC 5649, 2009.",
+    "doi": "10.17487/RFC5649",
+    "catalogId": "CL27385",
+    "checkedUtc": "2026-12-21",
+    "label": "AES key wrap with padding",
+    "note": "The separate padded wrapping variant discussed alongside the implemented key-wrap profile."
+  },
+  {
+    "label": "GCM authenticated encryption",
+    "citation": "Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007.",
+    "doi": "10.6028/NIST.SP.800-38D",
+    "catalogId": "CL11469",
+    "checkedUtc": "2026-12-21",
+    "note": "The GCM specification for the data-encryption layer."
+  }
+]

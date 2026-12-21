@@ -1,0 +1,47 @@
+{
+  "checkedUtc": "2026-12-21T12:23:13.111181+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.17487/RFC3394",
+      "crossrefDoi": "10.17487/rfc3394",
+      "title": "Advanced Encryption Standard (AES) Key Wrap Algorithm",
+      "authors": ["J. Schaad", "R. Housley"],
+      "year": 2002,
+      "publisher": "RFC Editor",
+      "officialSource": "https://www.rfc-editor.org/info/rfc3394",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC3394",
+      "catalogId": "CL30725",
+      "catalogRowAtCheck": 56915,
+      "dateNote": "Crossref and the RFC text header say September 2002; the current RFC info page says October 2002. The citation uses the undisputed year only."
+    },
+    {
+      "doi": "10.17487/RFC5649",
+      "crossrefDoi": "10.17487/rfc5649",
+      "title": "Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm",
+      "authors": ["R. Housley", "M. Dworkin"],
+      "year": 2009,
+      "publisher": "RFC Editor",
+      "officialSource": "https://www.rfc-editor.org/info/rfc5649",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC5649",
+      "catalogId": "CL27385",
+      "catalogRowAtCheck": 53190
+    },
+    {
+      "catalogId": "CL11469",
+      "catalogRowAtCheck": 35035,
+      "doi": "10.6028/NIST.SP.800-38D",
+      "crossrefDoi": "10.6028/nist.sp.800-38d",
+      "title": ["Recommendation for block cipher modes of operation :"],
+      "subtitle": ["GaloisCounter Mode (GCM) and GMAC"],
+      "authors": ["M J Dworkin"],
+      "editors": [],
+      "year": 2007,
+      "publisher": "National Institute of Standards and Technology",
+      "crossrefPages": null,
+      "officialSource": "https://csrc.nist.gov/pubs/sp/800/38/d/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.SP.800-38D",
+      "note": "Crossref splits title/subtitle and omits the slash in GaloisCounter; the visible title follows the official NIST publication title."
+    }
+  ]
+}

@@ -122,3 +122,15 @@ _"So whether you eat or drink or whatever you do, do it all for the glory of God
 A rejected tamper trial is an observed result, not a guarantee that forgery has zero probability. `aesKwpUnwrap(kek, ciphertext, expectedLength?)` optionally requires a trusted application-supplied plaintext length. It always checks the RFC 5649 AIV prefix, recovered-length range and zero padding, then checks the expected length before releasing plaintext. The optional policy must not be inferred from attacker-supplied data. Omitting it preserves RFC behavior, including the single-block path for 1–8-byte inputs.
 
 John Preuß Mattsson, _Revisiting AES Key Wrap: Forgery Bounds, Structural Observations, and Recommendations for the Revision of NIST SP 800-38F_, [ePrint 2026/2636](https://eprint.iacr.org/2026/2636), section 4.2, analyzes conditional forgery bounds. Its idealized fixed-length expression is 2^(-64-8p), where p is the number of padding bytes: 32-byte AES-256 keys have no extra padding contribution (2^-64); 66-byte material has six padding bytes (2^-112 in that model). This is not a universal adaptive-forgery guarantee. The October 2026 preprint is not a finalized NIST requirement. This lab does not adopt its proposed minimum-length construction change. Replay prevention and context binding remain application responsibilities.
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **AES key wrap.** J. Schaad, R. Housley. Advanced Encryption Standard (AES) Key Wrap Algorithm. RFC 3394, 2002. [doi:10.17487/RFC3394](https://doi.org/10.17487/RFC3394). The wrapping algorithm used for the key-encryption-key and data-encryption-key hierarchy.
+- **AES key wrap with padding.** R. Housley, M. Dworkin. Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm. RFC 5649, 2009. [doi:10.17487/RFC5649](https://doi.org/10.17487/RFC5649). The separate padded wrapping variant discussed alongside the implemented key-wrap profile.
+- **GCM authenticated encryption.** Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007. [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D). The GCM specification for the data-encryption layer.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
