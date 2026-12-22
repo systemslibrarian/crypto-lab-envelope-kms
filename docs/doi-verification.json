@@ -1,5 +1,5 @@
 {
-  "checkedUtc": "2026-12-21T12:23:13.111181+00:00",
+  "checkedUtc": "2026-12-22T01:22:55.256749+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
@@ -42,6 +42,61 @@
       "officialSource": "https://csrc.nist.gov/pubs/sp/800/38/d/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.SP.800-38D",
       "note": "Crossref splits title/subtitle and omits the slash in GaloisCounter; the visible title follows the official NIST publication title."
+    },
+    {
+      "doi": "10.6028/NIST.SP.800-57pt1r5",
+      "crossrefDoi": "10.6028/nist.sp.800-57pt1r5",
+      "title": "Recommendation for Key Management: Part 1 – General",
+      "authors": ["Elaine Barker"],
+      "editors": [],
+      "year": 2020,
+      "publisher": "National Institute of Standards and Technology",
+      "citation": "Elaine Barker. Recommendation for Key Management: Part 1 – General. NIST SP 800-57 Part 1, Revision 5, 2020.",
+      "officialSource": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.SP.800-57pt1r5",
+      "catalogId": "CL11481",
+      "checkedUtc": "2026-12-22T01:22:55.256726+00:00",
+      "catalogRowAtCheck": 35047,
+      "catalogIdentityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22."
     }
-  ]
+  ],
+  "catalogSelection": {
+    "checkedUtc": "2026-12-22T01:22:55.256747+00:00",
+    "method": "Direct fit to the existing construction and secure implementation, preferring original publications and normative standards; venue and catalog review status considered. Bibliographic selection does not confer scientific review credit.",
+    "records": [
+      {
+        "doi": "10.17487/RFC3394",
+        "catalogId": "CL30725",
+        "catalogRowAtCheck": 56915,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The wrapping algorithm used for the key-encryption-key and data-encryption-key hierarchy."
+      },
+      {
+        "doi": "10.17487/RFC5649",
+        "catalogId": "CL27385",
+        "catalogRowAtCheck": 53190,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The separate padded wrapping variant discussed alongside the implemented key-wrap profile."
+      },
+      {
+        "doi": "10.6028/NIST.SP.800-38D",
+        "catalogId": "CL11469",
+        "catalogRowAtCheck": 35035,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The GCM specification for the data-encryption layer."
+      },
+      {
+        "doi": "10.6028/NIST.SP.800-57pt1r5",
+        "catalogId": "CL11481",
+        "catalogRowAtCheck": 35047,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The key-management guidance for the DEK/KEK hierarchy, key purpose, cryptoperiods, backup and recovery decisions. It complements the algorithm specifications; wrapping or dropping a browser key reference does not establish secure storage or erasure."
+      }
+    ]
+  },
+  "enrichmentScope": "Minimum-four catalog selection of original construction papers and authoritative specifications for the components actually used. Bibliography-only work; scientific and rollout acceptance states unchanged."
 }

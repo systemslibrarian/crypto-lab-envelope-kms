@@ -130,6 +130,7 @@ John Preuß Mattsson, _Revisiting AES Key Wrap: Forgery Bounds, Structural Obser
 - **AES key wrap.** J. Schaad, R. Housley. Advanced Encryption Standard (AES) Key Wrap Algorithm. RFC 3394, 2002. [doi:10.17487/RFC3394](https://doi.org/10.17487/RFC3394). The wrapping algorithm used for the key-encryption-key and data-encryption-key hierarchy.
 - **AES key wrap with padding.** R. Housley, M. Dworkin. Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm. RFC 5649, 2009. [doi:10.17487/RFC5649](https://doi.org/10.17487/RFC5649). The separate padded wrapping variant discussed alongside the implemented key-wrap profile.
 - **GCM authenticated encryption.** Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007. [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D). The GCM specification for the data-encryption layer.
+- **Key hierarchy and lifecycle.** Elaine Barker. Recommendation for Key Management: Part 1 – General. NIST SP 800-57 Part 1, Revision 5, 2020. [doi:10.6028/NIST.SP.800-57pt1r5](https://doi.org/10.6028/NIST.SP.800-57pt1r5). The key-management guidance for the DEK/KEK hierarchy, key purpose, cryptoperiods, backup and recovery decisions. It complements the algorithm specifications; wrapping or dropping a browser key reference does not establish secure storage or erasure.
 
 <!-- END GENERATED FURTHER READING -->
 
