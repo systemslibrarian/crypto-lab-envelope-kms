@@ -170,7 +170,7 @@ function envelopeInspector(envelopes: EnvelopeRecord[]): string {
 }
 
 function comparisonPanel(): string {
-  return `<section class="panel">
+  return `<section id="kms-comparison" class="panel">
     <h2>KMS Comparison</h2>
     <div class="table-scroll-hint" aria-hidden="true">← scroll →</div>
     <!-- tabindex only, for the same reason as .hierarchy-scroll: under 900px
@@ -303,7 +303,7 @@ function explainers(): string {
 }
 
 function primerPanel(): string {
-  return `<section class="panel primer" aria-labelledby="primer-heading">
+  return `<section id="primer" class="panel primer" aria-labelledby="primer-heading">
     <h2 id="primer-heading">What is envelope encryption?</h2>
     <p class="primer-lede">You lock your data in a box with a paper key. Instead of guarding a
       million paper keys, you lock each one inside a small tamper-proof safe that never leaves the
@@ -465,6 +465,61 @@ function activeKeyId(): string | null {
   return state.keyId ?? kekStore.exportMetadata()[0]?.keyId ?? null;
 }
 
+/**
+ * The exhibit strip: a jump menu to each exhibit, in page order. Some exhibits
+ * span several panels (Envelope Operations is followed by its wrap replay,
+ * presets, hierarchy and inspector; "Ready to go deeper?" holds the key-handle
+ * exercises and the security lab), so each link targets the exhibit's first
+ * panel. Every target clears the sticky top bar with scroll-margin-top.
+ */
+const EXHIBITS: ReadonlyArray<{ id: string; title: string }> = [
+  { id: 'primer', title: 'What is envelope encryption?' },
+  { id: 'envelope-operations', title: 'Envelope Operations' },
+  { id: 'access-policy-lab', title: 'Who may use this key?' },
+  { id: 'envelope-property-boundaries', title: 'What each layer actually binds' },
+  { id: 'go-deeper', title: 'Ready to go deeper?' },
+  { id: 'rotation-drill', title: 'Rotation Drill' },
+  { id: 'audit-log', title: 'Audit Log' },
+  { id: 'key-evolving-audit-lab', title: 'What survives a logging-key compromise?' },
+  { id: 'compromise-lab', title: 'Steal one KEK: what still opens?' },
+  { id: 'kms-comparison', title: 'KMS Comparison' },
+];
+
+function exhibitStrip(): string {
+  const items = EXHIBITS.map(
+    (e, i) =>
+      `<li><a class="exhibit-strip-item" href="#${e.id}"><span class="exhibit-strip-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${escapeText(e.title)}</a></li>`,
+  ).join('');
+  return `<nav class="exhibit-strip" aria-label="Exhibits"><ol role="list">${items}</ol></nav>`;
+}
+
+/**
+ * While the page scrolls, the link of the exhibit being read carries
+ * aria-current="true", which the strip underlines in the accent. Called after
+ * every render, because each render rebuilds the strip.
+ */
+let stripListening = false;
+function markCurrentExhibit(): void {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item'));
+  let current = 0;
+  links.forEach((link, i) => {
+    const target = document.getElementById((link.getAttribute('href') ?? '').slice(1));
+    if (target && target.getBoundingClientRect().top <= 120) current = i;
+  });
+  links.forEach((link, i) => {
+    if (i === current) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+function setupExhibitStrip(): void {
+  markCurrentExhibit();
+  if (stripListening) return;
+  stripListening = true;
+  window.addEventListener('scroll', markCurrentExhibit, { passive: true });
+  window.addEventListener('resize', markCurrentExhibit);
+}
+
 function appMarkup(): string {
   const keys = kekStore.exportMetadata();
   const auditEntries = auditLog.list();
@@ -484,10 +539,12 @@ function appMarkup(): string {
     </aside>
   </header>
 
+  ${exhibitStrip()}
+
   ${primerPanel()}
   ${architectureDiagram()}
 
-  <section class="panel controls" aria-labelledby="ops-heading">
+  <section id="envelope-operations" class="panel controls" aria-labelledby="ops-heading">
     <h2 id="ops-heading">Envelope Operations</h2>
     <div class="key-status" data-state="${latestKey === 'none' ? 'empty' : 'ready'}">
       <span class="key-status-label">Active KEK</span>
@@ -530,7 +587,7 @@ function appMarkup(): string {
   ${accessPolicyPanel()}
   ${envelopePropertyPanel()}
 
-  <section class="panel deeper" aria-labelledby="deeper-heading">
+  <section id="go-deeper" class="panel deeper" aria-labelledby="deeper-heading">
     <h2 id="deeper-heading">Ready to go deeper?</h2>
     <p class="panel-lede">Now that you can see the mechanism, put the guarantees under attack. Each experiment runs the <em>real</em> primitives. Compare cryptographic refusals with an API sequence that exposes a key even when its integrity checks pass.</p>
     <details class="deeper-details"${state.deepOpen ? ' open' : ''}>
@@ -566,7 +623,7 @@ function crossTenantResult(): string {
 
 function accessPolicyPanel(): string {
   const result = state.accessPolicy;
-  return `<section class="panel access-policy" aria-labelledby="access-heading">
+  return `<section id="access-policy-lab" class="panel access-policy" aria-labelledby="access-heading">
     <h2 id="access-heading">Who may use this key?</h2>
     <p class="panel-lede">An intact wrapped key proves the bytes survived wrapping; it does not decide <em>who</em> may request unwrap. Compare our permissive API, which merely logs a caller label, with a small opt-in grant that checks <strong>caller + key + Decrypt</strong> before unwrapping.</p>
     <button id="access-policy-run" class="chip" type="button">Try the same wrapped DEK both ways</button>
@@ -1071,6 +1128,7 @@ export function render(root: HTMLElement): void {
   root.querySelector('#key-handles-mount')?.replaceWith(keyHandlesView);
   keyHandleSearchView ??= keyHandleSearchPanel();
   root.querySelector('#key-handle-search-mount')?.replaceWith(keyHandleSearchView);
+  setupExhibitStrip();
   if (selector) {
     const next = root.querySelector<HTMLElement>(selector);
     // Preserve focus across the re-render; the element may be gone (e.g. after

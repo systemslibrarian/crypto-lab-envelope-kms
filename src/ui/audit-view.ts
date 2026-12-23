@@ -37,7 +37,7 @@ export function renderAuditView(entries: AuditEntry[], verify: VerifyDetail): st
   const statusLabel = verify.ok ? 'Chain valid' : `Broken at #${verify.brokenIndex}`;
 
   if (entries.length === 0) {
-    return `<section class="panel audit-panel">
+    return `<section id="audit-log" class="panel audit-panel">
       <h2>Audit Log</h2>
       <div class="empty-state">
         <p class="empty-title">No entries yet</p>
@@ -65,7 +65,7 @@ export function renderAuditView(entries: AuditEntry[], verify: VerifyDetail): st
     </div>`;
   }
 
-  return `<section class="panel audit-panel">
+  return `<section id="audit-log" class="panel audit-panel">
     <h2>Audit Log</h2>
     <div class="audit-toolbar">
       <span class="${statusClass}">
