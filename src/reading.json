@@ -30,5 +30,37 @@
     "catalogId": "CL11481",
     "checkedUtc": "2026-12-22",
     "note": "The key-management guidance for the DEK/KEK hierarchy, key purpose, cryptoperiods, backup and recovery decisions. It complements the algorithm specifications; wrapping or dropping a browser key reference does not establish secure storage or erasure."
+  },
+  {
+    "label": "Attacks on the PKCS #11 key interface",
+    "citation": "Jolyon Clulow. On the Security of PKCS #11. Cryptographic Hardware and Embedded Systems – CHES 2003, pp. 411–425, 2003.",
+    "doi": "10.1007/978-3-540-45238-6_32",
+    "catalogId": "CL18725",
+    "checkedUtc": "2026-12-23",
+    "note": "An attack paper on the PKCS #11 token interface, the API whose wrap, decrypt and key-attribute calls the key-handle exhibits model; “What may this key do?” shows the kind of call sequence at stake, where individually allowed calls disclose a sensitive key."
+  },
+  {
+    "label": "Model checking PKCS #11 for attacks",
+    "citation": "Stéphanie Delaune, Steve Kremer, Graham Steel. Formal Analysis of PKCS#11. 21st IEEE Computer Security Foundations Symposium (CSF 2008), pp. 331–344, 2008.",
+    "doi": "10.1109/csf.2008.16",
+    "catalogId": "CL27581",
+    "checkedUtc": "2026-12-23",
+    "note": "Models the PKCS #11 API with mutable global state, checks it with a model checker, reports new attacks and proves some configurations safe; the bounded explorer in “Can another call sequence expose it?” runs a small search of this kind over the lab’s own handle model."
+  },
+  {
+    "label": "Authenticated wrapping for PKCS #11",
+    "citation": "Alexander Dax, Robert Künnemann, Sven Tangermann, Michael Backes. How to Wrap it up – A Formally Verified Proposal for the use of Authenticated Wrapping in PKCS#11. IEEE 32nd Computer Security Foundations Symposium (CSF 2019), 2019.",
+    "doi": "10.1109/csf.2019.00012",
+    "catalogId": "CL2638",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that the PKCS #11 v2.40 interface to authenticated wrapping still lets an application obtain a key in the clear, and proposes a formally verified policy whose wrapping protects the integrity of a key’s permissions, the binding the page says AES-KW alone does not supply."
+  },
+  {
+    "label": "Machine-checked proof for AWS KMS",
+    "citation": "José Bacelar Almeida, Manuel Barbosa, Gilles Barthe, Matthew Campagna, Ernie Cohen, Benjamin Grégoire, Vítor Pereira, Bernardo Portela, Pierre-Yves Strub, Serdar Tasiran. A Machine-Checked Proof of Security for AWS Key Management Service. ACM CCS 2019, pp. 63–78, 2019.",
+    "doi": "10.1145/3319535.3354228",
+    "catalogId": "CL2689",
+    "checkedUtc": "2026-12-23",
+    "note": "An EasyCrypt proof that the domain-management protocol governing AWS KMS’s top-level keys securely implements an ideal distributed encryption mechanism; this lab’s look-alike API implements neither that protocol nor the proof’s guarantees."
   }
 ]

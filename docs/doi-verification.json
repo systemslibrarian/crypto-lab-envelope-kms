@@ -58,6 +58,76 @@
       "checkedUtc": "2026-12-22T01:22:55.256726+00:00",
       "catalogRowAtCheck": 35047,
       "catalogIdentityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22."
+    },
+    {
+      "doi": "10.1007/978-3-540-45238-6_32",
+      "title": "On the Security of PKCS #11",
+      "authors": ["Jolyon Clulow"],
+      "year": 2003,
+      "venue": "Cryptographic Hardware and Embedded Systems – CHES 2003",
+      "publisher": "Springer",
+      "pages": "411–425",
+      "citation": "Jolyon Clulow. On the Security of PKCS #11. Cryptographic Hardware and Embedded Systems – CHES 2003, pp. 411–425, 2003.",
+      "catalogId": "CL18725",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-45238-6_32",
+      "catalogIdentityStatus": "DOI, title, year and first author matched the Master Catalog row and OpenAlex on 2026-12-23.",
+      "abstractNote": "OpenAlex has no abstract for this work; the note keeps to the title, the catalog row (attack paper on key management) and the lab's own key-handle exhibit text."
+    },
+    {
+      "doi": "10.1109/csf.2008.16",
+      "title": "Formal Analysis of PKCS#11",
+      "authors": ["Stéphanie Delaune", "Steve Kremer", "Graham Steel"],
+      "year": 2008,
+      "venue": "2008 21st IEEE Computer Security Foundations Symposium",
+      "publisher": "IEEE",
+      "pages": "331–344",
+      "citation": "Stéphanie Delaune, Steve Kremer, Graham Steel. Formal Analysis of PKCS#11. 21st IEEE Computer Security Foundations Symposium (CSF 2008), pp. 331–344, 2008.",
+      "catalogId": "CL27581",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/csf.2008.16",
+      "catalogIdentityStatus": "DOI, title, year and first author matched the Master Catalog row and OpenAlex on 2026-12-23.",
+      "abstractNote": "The note follows the OpenAlex abstract: a formal model of the API with non-monotonic mutable global state, a model-checker implementation, new attacks and proofs of safety for some configurations."
+    },
+    {
+      "doi": "10.1109/csf.2019.00012",
+      "title": "How to Wrap it up – A Formally Verified Proposal for the use of Authenticated Wrapping in PKCS#11",
+      "authors": ["Alexander Dax", "Robert Künnemann", "Sven Tangermann", "Michael Backes"],
+      "year": 2019,
+      "venue": "2019 IEEE 32nd Computer Security Foundations Symposium (CSF)",
+      "publisher": "IEEE",
+      "citation": "Alexander Dax, Robert Künnemann, Sven Tangermann, Michael Backes. How to Wrap it up – A Formally Verified Proposal for the use of Authenticated Wrapping in PKCS#11. IEEE 32nd Computer Security Foundations Symposium (CSF 2019), 2019.",
+      "catalogId": "CL2638",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/csf.2019.00012",
+      "catalogIdentityStatus": "DOI, title, year and first author matched the Master Catalog row and OpenAlex on 2026-12-23.",
+      "abstractNote": "The note follows the OpenAlex abstract: the v2.40 interface to authenticated deterministic encryption lets an application get a key in the clear, and the paper proposes a formal model and API changes whose import/export protects the integrity of a key's permissions."
+    },
+    {
+      "doi": "10.1145/3319535.3354228",
+      "title": "A Machine-Checked Proof of Security for AWS Key Management Service",
+      "authors": [
+        "José Bacelar Almeida",
+        "Manuel Barbosa",
+        "Gilles Barthe",
+        "Matthew Campagna",
+        "Ernie Cohen",
+        "Benjamin Grégoire",
+        "Vítor Pereira",
+        "Bernardo Portela",
+        "Pierre-Yves Strub",
+        "Serdar Tasiran"
+      ],
+      "year": 2019,
+      "venue": "Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security",
+      "publisher": "ACM",
+      "pages": "63–78",
+      "citation": "José Bacelar Almeida, Manuel Barbosa, Gilles Barthe, Matthew Campagna, Ernie Cohen, Benjamin Grégoire, Vítor Pereira, Bernardo Portela, Pierre-Yves Strub, Serdar Tasiran. A Machine-Checked Proof of Security for AWS Key Management Service. ACM CCS 2019, pp. 63–78, 2019.",
+      "catalogId": "CL2689",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3319535.3354228",
+      "catalogIdentityStatus": "DOI, title, year and first author matched the Master Catalog row and OpenAlex on 2026-12-23.",
+      "abstractNote": "The note follows the OpenAlex abstract: an EasyCrypt proof that the AWS KMS domain-management protocol securely implements an ideal distributed encryption mechanism."
     }
   ],
   "catalogSelection": {
@@ -95,6 +165,30 @@
         "catalogReviewStatusAtCheck": "Not reviewed",
         "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
         "selectionReason": "The key-management guidance for the DEK/KEK hierarchy, key purpose, cryptoperiods, backup and recovery decisions. It complements the algorithm specifications; wrapping or dropping a browser key reference does not establish secure storage or erasure."
+      },
+      {
+        "doi": "10.1007/978-3-540-45238-6_32",
+        "catalogId": "CL18725",
+        "identityStatus": "DOI, title, year and first author matched the Master Catalog row and OpenAlex on 2026-12-23.",
+        "selectionReason": "An attack paper on the PKCS #11 token interface, the API whose wrap, decrypt and key-attribute calls the key-handle exhibits model; “What may this key do?” shows the kind of call sequence at stake, where individually allowed calls disclose a sensitive key."
+      },
+      {
+        "doi": "10.1109/csf.2008.16",
+        "catalogId": "CL27581",
+        "identityStatus": "DOI, title, year and first author matched the Master Catalog row and OpenAlex on 2026-12-23.",
+        "selectionReason": "Models the PKCS #11 API with mutable global state, checks it with a model checker, reports new attacks and proves some configurations safe; the bounded explorer in “Can another call sequence expose it?” runs a small search of this kind over the lab’s own handle model."
+      },
+      {
+        "doi": "10.1109/csf.2019.00012",
+        "catalogId": "CL2638",
+        "identityStatus": "DOI, title, year and first author matched the Master Catalog row and OpenAlex on 2026-12-23.",
+        "selectionReason": "Shows that the PKCS #11 v2.40 interface to authenticated wrapping still lets an application obtain a key in the clear, and proposes a formally verified policy whose wrapping protects the integrity of a key’s permissions, the binding the page says AES-KW alone does not supply."
+      },
+      {
+        "doi": "10.1145/3319535.3354228",
+        "catalogId": "CL2689",
+        "identityStatus": "DOI, title, year and first author matched the Master Catalog row and OpenAlex on 2026-12-23.",
+        "selectionReason": "An EasyCrypt proof that the domain-management protocol governing AWS KMS’s top-level keys securely implements an ideal distributed encryption mechanism; this lab’s look-alike API implements neither that protocol nor the proof’s guarantees."
       }
     ]
   },

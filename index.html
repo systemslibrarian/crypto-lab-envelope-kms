@@ -326,55 +326,37 @@
 
     <!-- BEGIN GENERATED FURTHER READING -->
 
-    <section id="further-reading" aria-labelledby="further-reading-title">
-      <h2 id="further-reading-title">Further reading</h2>
-      <p>
-        Specifications and construction references for the protocols and primitives used in this
-        lab.
-      </p>
-      <ul role="list">
-        <li role="listitem">
-          <strong>AES key wrap.</strong> J. Schaad, R. Housley. Advanced Encryption Standard (AES)
-          Key Wrap Algorithm. RFC 3394, 2002.
-          <a href="https://doi.org/10.17487/RFC3394" target="_blank" rel="noopener noreferrer"
-            >doi:10.17487/RFC3394</a
-          >. The wrapping algorithm used for the key-encryption-key and data-encryption-key
-          hierarchy.
-        </li>
-        <li role="listitem">
-          <strong>AES key wrap with padding.</strong> R. Housley, M. Dworkin. Advanced Encryption
-          Standard (AES) Key Wrap with Padding Algorithm. RFC 5649, 2009.
-          <a href="https://doi.org/10.17487/RFC5649" target="_blank" rel="noopener noreferrer"
-            >doi:10.17487/RFC5649</a
-          >. The separate padded wrapping variant discussed alongside the implemented key-wrap
-          profile.
-        </li>
-        <li role="listitem">
-          <strong>GCM authenticated encryption.</strong> Morris J. Dworkin. Recommendation for Block
-          Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007.
-          <a
-            href="https://doi.org/10.6028/NIST.SP.800-38D"
-            target="_blank"
-            rel="noopener noreferrer"
-            >doi:10.6028/NIST.SP.800-38D</a
-          >. The GCM specification for the data-encryption layer.
-        </li>
-        <li role="listitem">
-          <strong>Key hierarchy and lifecycle.</strong> Elaine Barker. Recommendation for Key
-          Management: Part 1 – General. NIST SP 800-57 Part 1, Revision 5, 2020.
-          <a
-            href="https://doi.org/10.6028/NIST.SP.800-57pt1r5"
-            target="_blank"
-            rel="noopener noreferrer"
-            >doi:10.6028/NIST.SP.800-57pt1r5</a
-          >. The key-management guidance for the DEK/KEK hierarchy, key purpose, cryptoperiods,
-          backup and recovery decisions. It complements the algorithm specifications; wrapping or
-          dropping a browser key reference does not establish secure storage or erasure.
-        </li>
-      </ul>
-    </section>
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>AES key wrap.</strong> J. Schaad, R. Housley. Advanced Encryption Standard (AES) Key Wrap Algorithm. RFC 3394, 2002. <a href="https://doi.org/10.17487/RFC3394" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC3394</a>. The wrapping algorithm used for the key-encryption-key and data-encryption-key hierarchy.</li>
+      <li><strong>AES key wrap with padding.</strong> R. Housley, M. Dworkin. Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm. RFC 5649, 2009. <a href="https://doi.org/10.17487/RFC5649" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC5649</a>. The separate padded wrapping variant discussed alongside the implemented key-wrap profile.</li>
+      <li><strong>GCM authenticated encryption.</strong> Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007. <a href="https://doi.org/10.6028/NIST.SP.800-38D" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.SP.800-38D</a>. The GCM specification for the data-encryption layer.</li>
+      <li><strong>Key hierarchy and lifecycle.</strong> Elaine Barker. Recommendation for Key Management: Part 1 – General. NIST SP 800-57 Part 1, Revision 5, 2020. <a href="https://doi.org/10.6028/NIST.SP.800-57pt1r5" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.SP.800-57pt1r5</a>. The key-management guidance for the DEK/KEK hierarchy, key purpose, cryptoperiods, backup and recovery decisions. It complements the algorithm specifications; wrapping or dropping a browser key reference does not establish secure storage or erasure.</li>
+      <li><strong>Attacks on the PKCS #11 key interface.</strong> Jolyon Clulow. On the Security of PKCS #11. Cryptographic Hardware and Embedded Systems – CHES 2003, pp. 411–425, 2003. <a href="https://doi.org/10.1007/978-3-540-45238-6_32" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-45238-6_32</a>. An attack paper on the PKCS #11 token interface, the API whose wrap, decrypt and key-attribute calls the key-handle exhibits model; “What may this key do?” shows the kind of call sequence at stake, where individually allowed calls disclose a sensitive key.</li>
+      <li><strong>Model checking PKCS #11 for attacks.</strong> Stéphanie Delaune, Steve Kremer, Graham Steel. Formal Analysis of PKCS#11. 21st IEEE Computer Security Foundations Symposium (CSF 2008), pp. 331–344, 2008. <a href="https://doi.org/10.1109/csf.2008.16" target="_blank" rel="noopener noreferrer">doi:10.1109/csf.2008.16</a>. Models the PKCS #11 API with mutable global state, checks it with a model checker, reports new attacks and proves some configurations safe; the bounded explorer in “Can another call sequence expose it?” runs a small search of this kind over the lab’s own handle model.</li>
+      <li><strong>Authenticated wrapping for PKCS #11.</strong> Alexander Dax, Robert Künnemann, Sven Tangermann, Michael Backes. How to Wrap it up – A Formally Verified Proposal for the use of Authenticated Wrapping in PKCS#11. IEEE 32nd Computer Security Foundations Symposium (CSF 2019), 2019. <a href="https://doi.org/10.1109/csf.2019.00012" target="_blank" rel="noopener noreferrer">doi:10.1109/csf.2019.00012</a>. Shows that the PKCS #11 v2.40 interface to authenticated wrapping still lets an application obtain a key in the clear, and proposes a formally verified policy whose wrapping protects the integrity of a key’s permissions, the binding the page says AES-KW alone does not supply.</li>
+      <li><strong>Machine-checked proof for AWS KMS.</strong> José Bacelar Almeida, Manuel Barbosa, Gilles Barthe, Matthew Campagna, Ernie Cohen, Benjamin Grégoire, Vítor Pereira, Bernardo Portela, Pierre-Yves Strub, Serdar Tasiran. A Machine-Checked Proof of Security for AWS Key Management Service. ACM CCS 2019, pp. 63–78, 2019. <a href="https://doi.org/10.1145/3319535.3354228" target="_blank" rel="noopener noreferrer">doi:10.1145/3319535.3354228</a>. An EasyCrypt proof that the domain-management protocol governing AWS KMS’s top-level keys securely implements an ideal distributed encryption mechanism; this lab’s look-alike API implements neither that protocol nor the proof’s guarantees.</li>
+    </ul>
+  </section>
 
-    <!-- END GENERATED FURTHER READING -->
+<!-- END GENERATED FURTHER READING -->
+
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">AES Modes</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-key-lifecycle/">Key Lifecycle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kdf-chain/">KDF Chain</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-pq-rotation/">PQ Rotation</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-format-ward/">Format Ward</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
     <footer class="footer wrap">
       <div class="footer-related">

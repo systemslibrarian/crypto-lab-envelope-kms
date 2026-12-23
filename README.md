@@ -78,13 +78,6 @@ For the key-handle exercises, `npx vitest run src/kms/key-handles.test.ts src/km
 
 For the key-evolving audit-log exercise, `npx vitest run src/kms/forward-secure-log.test.ts` runs its RFC vector, construction, compromise-boundary, checkpoint, truncation, and replay cases. Browser claims independently recompute the displayed state schedule and tags. `npm run test:claims:mutations` runs the combined key-handle and audit-log browser mutation gate against a committed clean baseline.
 
-## Related Demos
-
-- [crypto-lab-aes-modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AES-GCM and authenticated encryption, the DEK layer of this demo.
-- [crypto-lab-format-ward](https://systemslibrarian.github.io/crypto-lab-format-ward/) — FF1/FF3-1 format-preserving encryption and tokenization for data at rest.
-- [crypto-lab-kdf-chain](https://systemslibrarian.github.io/crypto-lab-kdf-chain/) — HKDF/PBKDF2/scrypt/Argon2id key derivation feeding key hierarchies.
-- [crypto-lab-pq-rotation](https://systemslibrarian.github.io/crypto-lab-pq-rotation/) — hybrid X.509 and CNSA 2.0 key rotation and migration planning.
-
 ## Architecture at a glance
 
 ```
@@ -127,11 +120,29 @@ John Preuß Mattsson, _Revisiting AES Key Wrap: Forgery Bounds, Structural Obser
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **AES key wrap.** J. Schaad, R. Housley. Advanced Encryption Standard (AES) Key Wrap Algorithm. RFC 3394, 2002. [doi:10.17487/RFC3394](https://doi.org/10.17487/RFC3394). The wrapping algorithm used for the key-encryption-key and data-encryption-key hierarchy.
 - **AES key wrap with padding.** R. Housley, M. Dworkin. Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm. RFC 5649, 2009. [doi:10.17487/RFC5649](https://doi.org/10.17487/RFC5649). The separate padded wrapping variant discussed alongside the implemented key-wrap profile.
 - **GCM authenticated encryption.** Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007. [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D). The GCM specification for the data-encryption layer.
 - **Key hierarchy and lifecycle.** Elaine Barker. Recommendation for Key Management: Part 1 – General. NIST SP 800-57 Part 1, Revision 5, 2020. [doi:10.6028/NIST.SP.800-57pt1r5](https://doi.org/10.6028/NIST.SP.800-57pt1r5). The key-management guidance for the DEK/KEK hierarchy, key purpose, cryptoperiods, backup and recovery decisions. It complements the algorithm specifications; wrapping or dropping a browser key reference does not establish secure storage or erasure.
+- **Attacks on the PKCS #11 key interface.** Jolyon Clulow. On the Security of PKCS #11. Cryptographic Hardware and Embedded Systems – CHES 2003, pp. 411–425, 2003. [doi:10.1007/978-3-540-45238-6_32](https://doi.org/10.1007/978-3-540-45238-6_32). An attack paper on the PKCS #11 token interface, the API whose wrap, decrypt and key-attribute calls the key-handle exhibits model; “What may this key do?” shows the kind of call sequence at stake, where individually allowed calls disclose a sensitive key.
+- **Model checking PKCS #11 for attacks.** Stéphanie Delaune, Steve Kremer, Graham Steel. Formal Analysis of PKCS#11. 21st IEEE Computer Security Foundations Symposium (CSF 2008), pp. 331–344, 2008. [doi:10.1109/csf.2008.16](https://doi.org/10.1109/csf.2008.16). Models the PKCS #11 API with mutable global state, checks it with a model checker, reports new attacks and proves some configurations safe; the bounded explorer in “Can another call sequence expose it?” runs a small search of this kind over the lab’s own handle model.
+- **Authenticated wrapping for PKCS #11.** Alexander Dax, Robert Künnemann, Sven Tangermann, Michael Backes. How to Wrap it up – A Formally Verified Proposal for the use of Authenticated Wrapping in PKCS#11. IEEE 32nd Computer Security Foundations Symposium (CSF 2019), 2019. [doi:10.1109/csf.2019.00012](https://doi.org/10.1109/csf.2019.00012). Shows that the PKCS #11 v2.40 interface to authenticated wrapping still lets an application obtain a key in the clear, and proposes a formally verified policy whose wrapping protects the integrity of a key’s permissions, the binding the page says AES-KW alone does not supply.
+- **Machine-checked proof for AWS KMS.** José Bacelar Almeida, Manuel Barbosa, Gilles Barthe, Matthew Campagna, Ernie Cohen, Benjamin Grégoire, Vítor Pereira, Bernardo Portela, Pierre-Yves Strub, Serdar Tasiran. A Machine-Checked Proof of Security for AWS Key Management Service. ACM CCS 2019, pp. 63–78, 2019. [doi:10.1145/3319535.3354228](https://doi.org/10.1145/3319535.3354228). An EasyCrypt proof that the domain-management protocol governing AWS KMS’s top-level keys securely implements an ideal distributed encryption mechanism; this lab’s look-alike API implements neither that protocol nor the proof’s guarantees.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
+- [Key Lifecycle](https://systemslibrarian.github.io/crypto-lab-key-lifecycle/)
+- [KDF Chain](https://systemslibrarian.github.io/crypto-lab-kdf-chain/)
+- [PQ Rotation](https://systemslibrarian.github.io/crypto-lab-pq-rotation/)
+- [Format Ward](https://systemslibrarian.github.io/crypto-lab-format-ward/)
+
+<!-- END GENERATED RELATED DEMOS -->
