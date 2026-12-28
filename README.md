@@ -43,6 +43,29 @@ In **"What may this key do?"** inside that advanced disclosure, choose fixed rol
 
 In **"Can another call sequence expose it?"**, choose one of three presets and compare fixed roles plus a fixed data-only unwrap template with intentionally unsafe preset rules (mutable roles in the original trace and caller-selected templates in the import cases). **Explore bounded state space** performs a deterministic breadth-first search through four successful API calls, at most four handles and four blobs, three finite templates, and a selected operational cap (50,000 retained non-witness states by default; one retained state demonstrates cutoff handling). Every generated successor is checked for a terminal witness before retention. The known-key-import witness is three API calls; the same-value-handle witness is four. A fixed-policy result reports every distinct state checked within those exact bounds, while a cutoff is labeled incomplete rather than safe.
 
+## Challenge: Whose DEK Is Exposed?
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-envelope-kms/#challenge) lets students write and run Python in the page. It has one exercise, at beginner level.
+
+| The program receives                                                                                                                                                     | It must return                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| eight records with the KEK version that wraps each DEK, four KEKs with their policies and grants, the stolen KEK version, and the caller whose account the attacker uses | a list of eight answers: `True` if the attacker gets the DEK of that tenant, and `False` if not |
+
+A game is won only when all answers agree with the lab. The lab computes no outcome before it has the answers. It then seals eight records with RFC 3394 key wrapping and AES-256-GCM, and lets the attacker try the stolen key and the KMS call on each of them. A DEK counts only if it opens the record.
+
+| Program                                                     | Predicted wins | Why                                                                                               |
+| ----------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------- |
+| The worked solution                                         | every game     | A DEK is exposed when the stolen key version wraps it, or when the KMS unwraps it for the caller. |
+| The starter, which answers `False` for everything           | none           | In every game at least three DEKs are exposed.                                                    |
+| A program that trusts the policy and forgets the stolen key | none           | In every game the stolen key opens a DEK whose KEK would refuse the caller.                       |
+| The best guess without the facts                            | 1 in 182       | The answers are drawn first, and the 182 possible lists are equally likely.                       |
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An exception, a wrong return type or a timeout stops the run as an error and is never counted as a win. The result is about this attacker, who has one key version, one caller and a copy of the storage. It does not show how a real cloud KMS checks its callers.
+
+The rules of the game are in `src/challenge/whose-dek.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `envelope-kms-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Python has no AES of its own, so the kit wraps and seals with HMAC-SHA-256. Its source is in [`python/`](python/), with its own [README](python/README.md).
+
 ## What Can Go Wrong
 
 - **A stolen KEK exposes data whose DEKs it can unwrap.** The compromise experiment actually opens four envelopes with one stolen version: a shared KEK exposes both tenants, while independent KEKs contain the exposure to one tenant. Rotation alone leaves old wraps exposed. Re-wrap protects the replacement wrap but cannot revoke retained DEKs or archived copies. Fresh-DEK re-encryption protects replacement ciphertext, not previously exposed plaintext.
@@ -72,7 +95,14 @@ npm install
 npm run dev
 ```
 
-Additional scripts: `npm run test` runs the suite (RFC vectors, envelope, audit chains, KEK store and key-handle policies); `npm run ci` runs typecheck + lint + test + build (same as CI).
+Additional scripts: `npm run test` runs the suite (the Python kit, RFC vectors, envelope, audit chains, KEK store, key-handle policies and the Challenge); `npm run ci` runs typecheck + lint + test + build (same as CI).
+
+The Challenge adds:
+
+- 11 unit tests: scenarios worked out by hand and run with the lab's own code, the win and lose check, fresh scenarios, and every refused answer.
+- 15 tests of the Python kit, which run with `npm test` and need only Python 3.10 or newer.
+- 13 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
+- `npm run test:challenge-mutations`, which makes 5 deliberate mistakes in the rules, one at a time, and requires a named test to fail for each. The record is `mutation-evidence-challenge.json`.
 
 For the key-handle exercises, `npx vitest run src/kms/key-handles.test.ts src/kms/key-handle-search.test.ts` runs the focused models: RFC 3394 fixtures, independent WebCrypto checks, manual-trace controls, deterministic bounded search, cutoff handling, same-value handles, and concrete witness replay. Browser claims independently open the printed challenge, and accessibility/reflow states run through `npm run test:e2e`. The compatibility alias `npm run test:key-handles:mutations` invokes the combined claim-mutation gate described below; use the committed baseline and restore procedure described in the briefs. These checks establish the named behavior within its declared bounds, not an unbounded API-security proof.
 

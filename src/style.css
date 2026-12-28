@@ -2180,9 +2180,79 @@ mark.hash-diff {
   }
 }
 
+/* Eleven names side by side need a wide window. Below that they take two rows. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .exhibit-strip > ol {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .exhibit-strip > ol > li:last-child {
+    grid-column: span 2;
+  }
+}
+
 /* Each exhibit the strip links to clears the sticky top bar. */
 #app > .panel {
   scroll-margin-top: 5rem;
+}
+
+/* The Challenge. The shared panel brings its own stylesheet and reads the --student-* names;
+   they point at this lab's own colours. */
+.cl-hero + .challenge-callout {
+  margin: 1.25rem 0 0;
+  border: 1px solid var(--teal);
+  background: var(--panel-strong);
+}
+.cl-hero + .challenge-callout a {
+  color: var(--teal);
+  font-weight: 700;
+}
+#challenge {
+  --student-accent: var(--teal);
+  --student-accent-hover: #6fe6d2;
+  --student-accent-ink: #071016;
+  --student-bg: var(--bg);
+  --student-bg-raised: #132733;
+  --student-surface: var(--panel-strong);
+  --student-surface-2: #132733;
+  --student-surface-3: #1b3442;
+  --student-border: var(--control-border);
+  --student-border-strong: #7a909f;
+  --student-text: var(--text);
+  --student-text-dim: #a9bfce;
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: #132733;
+  --student-ok: var(--teal);
+  --student-ok-bg: #0c2f2c;
+  --student-ok-ink: var(--text);
+  --student-warning: var(--amber);
+  --student-warning-bg: #33270f;
+  --student-alarm: var(--crimson);
+  --student-alarm-bg: #3a1520;
+  --student-alarm-ink: var(--text);
+  --student-mono: ui-monospace, Menlo, Consolas, monospace;
+  --student-display: system-ui, Arial, sans-serif;
+  scroll-margin-top: 5rem;
+  margin: 1.5rem 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-strong);
+}
+#challenge details {
+  padding: 0.8rem 1rem;
+}
+#challenge #student-trace {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+/* This lab removes the browser's margins everywhere. The panel's text needs them back. */
+:where(#challenge) :is(h3, h4, p, ul, ol, dl, pre) {
+  margin: revert;
+}
+:where(#challenge) :is(ul, ol) {
+  padding: revert;
 }
 
 /* ── End of the page: Further reading, Related demos, scripture footer ── */

@@ -29,6 +29,7 @@ import { renderHierarchyView } from './ui/hierarchy-view';
 import { renderRequestFlow } from './ui/request-flow';
 import { renderRotationPanel } from './ui/rotation-panel';
 import { renderSecurityLab } from './ui/security-lab';
+import { placeCallout } from './challenge/panel';
 
 function b64(bytes: Uint8Array): string {
   let out = '';
@@ -483,6 +484,7 @@ const EXHIBITS: ReadonlyArray<{ id: string; title: string }> = [
   { id: 'key-evolving-audit-lab', title: 'What survives a logging-key compromise?' },
   { id: 'compromise-lab', title: 'Steal one KEK: what still opens?' },
   { id: 'kms-comparison', title: 'KMS Comparison' },
+  { id: 'challenge', title: 'Challenge' },
 ];
 
 function exhibitStrip(): string {
@@ -1129,6 +1131,8 @@ export function render(root: HTMLElement): void {
   keyHandleSearchView ??= keyHandleSearchPanel();
   root.querySelector('#key-handle-search-mount')?.replaceWith(keyHandleSearchView);
   setupExhibitStrip();
+  // The callout to the Challenge stands under the hero, which was just drawn again.
+  placeCallout();
   if (selector) {
     const next = root.querySelector<HTMLElement>(selector);
     // Preserve focus across the re-render; the element may be gone (e.g. after

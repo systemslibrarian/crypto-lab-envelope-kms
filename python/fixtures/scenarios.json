@@ -1,0 +1,583 @@
+{
+ "about": "Scenarios with answers worked out by hand. The page and the kit both have to reproduce them.",
+ "cases": [
+  {
+   "why": "One shared KEK, as in the shared layout of the lab: the stolen key opens the DEK of every tenant.",
+   "info": {
+    "records": [
+     {
+      "tenant": "A",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "B",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "C",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "D",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "E",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "F",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "G",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "H",
+      "kek": "K1",
+      "version": 1
+     }
+    ],
+    "keks": [
+     {
+      "kek": "K1",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K2",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K3",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "bob"
+      ]
+     },
+     {
+      "kek": "K4",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "bob"
+      ]
+     }
+    ],
+    "stolen_key": {
+     "kek": "K1",
+     "version": 1
+    },
+    "caller": "dave"
+   },
+   "exposed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "why": "Isolated KEKs, as in the separate layout of the lab: the stolen key opens only the DEKs that are under its own KEK.",
+   "info": {
+    "records": [
+     {
+      "tenant": "A",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "B",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "C",
+      "kek": "K2",
+      "version": 1
+     },
+     {
+      "tenant": "D",
+      "kek": "K2",
+      "version": 1
+     },
+     {
+      "tenant": "E",
+      "kek": "K3",
+      "version": 1
+     },
+     {
+      "tenant": "F",
+      "kek": "K3",
+      "version": 1
+     },
+     {
+      "tenant": "G",
+      "kek": "K4",
+      "version": 1
+     },
+     {
+      "tenant": "H",
+      "kek": "K4",
+      "version": 1
+     }
+    ],
+    "keks": [
+     {
+      "kek": "K1",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K2",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K3",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "bob"
+      ]
+     },
+     {
+      "kek": "K4",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "bob"
+      ]
+     }
+    ],
+    "stolen_key": {
+     "kek": "K1",
+     "version": 1
+    },
+    "caller": "dave"
+   },
+   "exposed": [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "why": "K1 was rotated. A stolen version 1 opens only the DEKs that are still wrapped under version 1.",
+   "info": {
+    "records": [
+     {
+      "tenant": "A",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "B",
+      "kek": "K1",
+      "version": 2
+     },
+     {
+      "tenant": "C",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "D",
+      "kek": "K1",
+      "version": 2
+     },
+     {
+      "tenant": "E",
+      "kek": "K1",
+      "version": 2
+     },
+     {
+      "tenant": "F",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "G",
+      "kek": "K2",
+      "version": 1
+     },
+     {
+      "tenant": "H",
+      "kek": "K2",
+      "version": 1
+     }
+    ],
+    "keks": [
+     {
+      "kek": "K1",
+      "active_version": 2,
+      "policy": "grant_check",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K2",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K3",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "bob"
+      ]
+     },
+     {
+      "kek": "K4",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "bob"
+      ]
+     }
+    ],
+    "stolen_key": {
+     "kek": "K1",
+     "version": 1
+    },
+    "caller": "dave"
+   },
+   "exposed": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "why": "The stolen key wraps nothing. Alice has a grant on K2, and the KMS unwraps under both versions of K2 for that caller.",
+   "info": {
+    "records": [
+     {
+      "tenant": "A",
+      "kek": "K2",
+      "version": 1
+     },
+     {
+      "tenant": "B",
+      "kek": "K2",
+      "version": 2
+     },
+     {
+      "tenant": "C",
+      "kek": "K3",
+      "version": 1
+     },
+     {
+      "tenant": "D",
+      "kek": "K3",
+      "version": 1
+     },
+     {
+      "tenant": "E",
+      "kek": "K4",
+      "version": 1
+     },
+     {
+      "tenant": "F",
+      "kek": "K2",
+      "version": 1
+     },
+     {
+      "tenant": "G",
+      "kek": "K4",
+      "version": 1
+     },
+     {
+      "tenant": "H",
+      "kek": "K2",
+      "version": 2
+     }
+    ],
+    "keks": [
+     {
+      "kek": "K1",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "bob"
+      ]
+     },
+     {
+      "kek": "K2",
+      "active_version": 2,
+      "policy": "grant_check",
+      "grants": [
+       "alice",
+       "bob"
+      ]
+     },
+     {
+      "kek": "K3",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "bob"
+      ]
+     },
+     {
+      "kek": "K4",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "carol"
+      ]
+     }
+    ],
+    "stolen_key": {
+     "kek": "K1",
+     "version": 1
+    },
+    "caller": "alice"
+   },
+   "exposed": [
+    true,
+    true,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "why": "K3 only logs its callers. Dave has no grant anywhere, and the KMS still unwraps under both versions of K3.",
+   "info": {
+    "records": [
+     {
+      "tenant": "A",
+      "kek": "K3",
+      "version": 1
+     },
+     {
+      "tenant": "B",
+      "kek": "K4",
+      "version": 1
+     },
+     {
+      "tenant": "C",
+      "kek": "K3",
+      "version": 2
+     },
+     {
+      "tenant": "D",
+      "kek": "K4",
+      "version": 1
+     },
+     {
+      "tenant": "E",
+      "kek": "K2",
+      "version": 1
+     },
+     {
+      "tenant": "F",
+      "kek": "K3",
+      "version": 1
+     },
+     {
+      "tenant": "G",
+      "kek": "K2",
+      "version": 1
+     },
+     {
+      "tenant": "H",
+      "kek": "K2",
+      "version": 1
+     }
+    ],
+    "keks": [
+     {
+      "kek": "K1",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K2",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K3",
+      "active_version": 2,
+      "policy": "log_only",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K4",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "bob"
+      ]
+     }
+    ],
+    "stolen_key": {
+     "kek": "K1",
+     "version": 1
+    },
+    "caller": "dave"
+   },
+   "exposed": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "why": "All ways in one scenario: A and G by the stolen key, C and D by the log-only KEK, F by the grant. B and H have another version of the stolen KEK, and E has no way in.",
+   "info": {
+    "records": [
+     {
+      "tenant": "A",
+      "kek": "K1",
+      "version": 2
+     },
+     {
+      "tenant": "B",
+      "kek": "K1",
+      "version": 1
+     },
+     {
+      "tenant": "C",
+      "kek": "K2",
+      "version": 1
+     },
+     {
+      "tenant": "D",
+      "kek": "K2",
+      "version": 2
+     },
+     {
+      "tenant": "E",
+      "kek": "K4",
+      "version": 1
+     },
+     {
+      "tenant": "F",
+      "kek": "K3",
+      "version": 1
+     },
+     {
+      "tenant": "G",
+      "kek": "K1",
+      "version": 2
+     },
+     {
+      "tenant": "H",
+      "kek": "K1",
+      "version": 1
+     }
+    ],
+    "keks": [
+     {
+      "kek": "K1",
+      "active_version": 2,
+      "policy": "grant_check",
+      "grants": [
+       "alice"
+      ]
+     },
+     {
+      "kek": "K2",
+      "active_version": 2,
+      "policy": "log_only",
+      "grants": [
+       "bob"
+      ]
+     },
+     {
+      "kek": "K3",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "carol"
+      ]
+     },
+     {
+      "kek": "K4",
+      "active_version": 1,
+      "policy": "grant_check",
+      "grants": [
+       "alice",
+       "bob"
+      ]
+     }
+    ],
+    "stolen_key": {
+     "kek": "K1",
+     "version": 2
+    },
+    "caller": "carol"
+   },
+   "exposed": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    false
+   ]
+  }
+ ]
+}

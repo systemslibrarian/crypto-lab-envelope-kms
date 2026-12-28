@@ -74,6 +74,9 @@ function hashEntry(payload: Omit<AuditEntry, 'hash'>): string {
   return bytesToHex(sha256(encoder.encode(canonicalize(payload))));
 }
 
+/** What the KMS needs of a log: somewhere to put its entries. */
+export type AuditSink = { append(entry: Parameters<AuditLog['append']>[0]): unknown };
+
 export class AuditLog {
   private entries: AuditEntry[] = [];
 

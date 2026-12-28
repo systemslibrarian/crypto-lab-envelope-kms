@@ -329,11 +329,11 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // model adds one nested disclosure; the key-evolving audit lesson adds its
   // construction and wire-evidence disclosures; the seal panel adds its
   // context prediction. All six arrive closed.
-  await expect(page.locator('details')).toHaveCount(6);
+  await expect(page.locator('main details')).toHaveCount(6);
   await expect(page.locator('details.seal-predict')).toHaveCount(1);
   await expect(page.locator('.handle-model-details')).toHaveCount(1);
   await expect(page.locator('.handle-model-details')).toBeHidden();
-  await expect(page.locator('details[open]')).toHaveCount(0);
+  await expect(page.locator('main details[open]')).toHaveCount(0);
   // The ten property runners are IN THE DOM — a closed `<details>` keeps its
   // subtree and merely stops painting it — but they are not in the accessibility
   // tree and cannot be reached, which is the fact that matters and the one the

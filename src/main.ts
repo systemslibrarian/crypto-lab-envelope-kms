@@ -1,10 +1,12 @@
 import './style.css';
 import { bootstrap } from './app';
+import { mountEnvelopeKmsChallenge } from './student-challenge';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('Missing app root');
 
 await bootstrap(root);
+mountEnvelopeKmsChallenge(document.querySelector<HTMLElement>('#challenge')!);
 
 const ICON_LIGHT = '☀';
 const ICON_DARK = '☾';

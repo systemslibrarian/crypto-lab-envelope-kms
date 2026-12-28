@@ -1,8 +1,8 @@
 import { aesKwUnwrap, aesKwWrap } from '../crypto/aes-kw';
 import { aeadOpen, aeadSeal } from '../crypto/aead';
 import { zeroize } from '../crypto/bytes';
-import { auditLog } from './audit-log';
-import { kekStore } from './kek-store';
+import { auditLog, type AuditSink } from './audit-log';
+import { kekStore, type KekStore } from './kek-store';
 
 export type WrappedDekRef = {
   wrappedDEK: Uint8Array;
@@ -20,10 +20,16 @@ export type EncryptResponse = WrappedDekRef & {
 };
 
 export class KmsApi {
+  /** The page uses the shared store and log. The Challenge gives each game a store of its own. */
+  constructor(
+    private readonly store: KekStore = kekStore,
+    private readonly log: AuditSink = auditLog,
+  ) {}
+
   async CreateKey(spec = 'AES256', principal = 'app'): Promise<{ keyId: string; version: number }> {
     try {
-      const created = kekStore.createKey(spec);
-      auditLog.append({
+      const created = this.store.createKey(spec);
+      this.log.append({
         operation: 'CreateKey',
         principal,
         keyId: created.keyId,
@@ -32,7 +38,7 @@ export class KmsApi {
       });
       return created;
     } catch (error) {
-      auditLog.append({
+      this.log.append({
         operation: 'CreateKey',
         principal,
         success: false,
@@ -50,9 +56,9 @@ export class KmsApi {
     try {
       if (keyLength !== 32) throw new Error('This demo supports 256-bit DEKs only');
       const plaintextDEK = crypto.getRandomValues(new Uint8Array(keyLength));
-      const { material, version } = kekStore.getMaterialForWrap(keyId);
+      const { material, version } = this.store.getMaterialForWrap(keyId);
       const wrappedDEK = aesKwWrap(material, plaintextDEK);
-      auditLog.append({
+      this.log.append({
         operation: 'GenerateDataKey',
         principal,
         keyId,
@@ -62,7 +68,7 @@ export class KmsApi {
       });
       return { plaintextDEK, wrappedDEK, kekId: keyId, kekVersion: version };
     } catch (error) {
-      auditLog.append({
+      this.log.append({
         operation: 'GenerateDataKey',
         principal,
         keyId,
@@ -83,7 +89,7 @@ export class KmsApi {
       const dataKey = await this.GenerateDataKey(input.keyId, 32, principal);
       plaintextDEK = dataKey.plaintextDEK;
       const { ciphertext, iv, tag } = await aeadSeal(input.plaintext, plaintextDEK, aad);
-      auditLog.append({
+      this.log.append({
         operation: 'Seal',
         principal,
         keyId: input.keyId,
@@ -101,7 +107,7 @@ export class KmsApi {
         kekVersion: dataKey.kekVersion,
       };
     } catch (error) {
-      auditLog.append({
+      this.log.append({
         operation: 'Seal',
         principal,
         keyId: input.keyId,
@@ -116,9 +122,9 @@ export class KmsApi {
 
   async Decrypt(input: WrappedDekRef, principal = 'app'): Promise<Uint8Array> {
     try {
-      const material = kekStore.getMaterialForUnwrap(input.kekId, input.kekVersion);
+      const material = this.store.getMaterialForUnwrap(input.kekId, input.kekVersion);
       const plaintextDEK = aesKwUnwrap(material, input.wrappedDEK);
-      auditLog.append({
+      this.log.append({
         operation: 'Decrypt',
         principal,
         keyId: input.kekId,
@@ -128,7 +134,7 @@ export class KmsApi {
       });
       return plaintextDEK;
     } catch (error) {
-      auditLog.append({
+      this.log.append({
         operation: 'Decrypt',
         principal,
         keyId: input.kekId,
@@ -174,19 +180,19 @@ export class KmsApi {
   ): Promise<WrappedDekRef> {
     let plaintextDEK: Uint8Array | undefined;
     try {
-      const sourceMaterial = kekStore.getMaterialForUnwrap(
+      const sourceMaterial = this.store.getMaterialForUnwrap(
         input.sourceKek.kekId,
         input.sourceKek.kekVersion,
       );
       plaintextDEK = aesKwUnwrap(sourceMaterial, input.wrappedDEK);
-      const { material: destMaterial, version: destVersion } = kekStore.getMaterialForWrap(
+      const { material: destMaterial, version: destVersion } = this.store.getMaterialForWrap(
         input.destKek.keyId,
       );
       if (input.destKek.version !== undefined && input.destKek.version !== destVersion) {
         throw new Error('ReEncrypt requires an active destination KEK version');
       }
       const wrappedDEK = aesKwWrap(destMaterial, plaintextDEK);
-      auditLog.append({
+      this.log.append({
         operation: 'ReEncrypt',
         principal,
         keyId: input.destKek.keyId,
@@ -196,7 +202,7 @@ export class KmsApi {
       });
       return { wrappedDEK, kekId: input.destKek.keyId, kekVersion: destVersion };
     } catch (error) {
-      auditLog.append({
+      this.log.append({
         operation: 'ReEncrypt',
         principal,
         success: false,
@@ -210,8 +216,8 @@ export class KmsApi {
 
   async ScheduleKeyDeletion(keyId: string, windowDays: number, principal = 'app'): Promise<void> {
     try {
-      kekStore.scheduleDeletion(keyId, windowDays);
-      auditLog.append({
+      this.store.scheduleDeletion(keyId, windowDays);
+      this.log.append({
         operation: 'ScheduleKeyDeletion',
         principal,
         keyId,
@@ -219,7 +225,7 @@ export class KmsApi {
         details: `${windowDays} days`,
       });
     } catch (error) {
-      auditLog.append({
+      this.log.append({
         operation: 'ScheduleKeyDeletion',
         principal,
         keyId,
@@ -232,8 +238,8 @@ export class KmsApi {
 
   async RotateKey(keyId: string, principal = 'app'): Promise<{ keyId: string; version: number }> {
     try {
-      const rotated = kekStore.rotateKey(keyId);
-      auditLog.append({
+      const rotated = this.store.rotateKey(keyId);
+      this.log.append({
         operation: 'RotateKey',
         principal,
         keyId,
@@ -242,7 +248,7 @@ export class KmsApi {
       });
       return rotated;
     } catch (error) {
-      auditLog.append({
+      this.log.append({
         operation: 'RotateKey',
         principal,
         keyId,

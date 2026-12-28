@@ -1,5 +1,5 @@
-import { auditLog } from './audit-log';
-import { kmsApi, type WrappedDekRef } from './kms-api';
+import { auditLog, type AuditSink } from './audit-log';
+import { kmsApi, type KmsApi, type WrappedDekRef } from './kms-api';
 
 /** A small, explicit teaching grant. This is not an authenticated IAM identity. */
 export type KeyGrant = {
@@ -25,13 +25,15 @@ export async function decryptWithGrants(
   input: WrappedDekRef,
   principal: string,
   grants: readonly KeyGrant[],
+  api: Pick<KmsApi, 'Decrypt'> = kmsApi,
+  log: AuditSink = auditLog,
 ): Promise<Uint8Array> {
   const permitted = grants.some(
     (grant) =>
       grant.principal === principal && grant.keyId === input.kekId && grant.operation === 'Decrypt',
   );
   if (!permitted) {
-    auditLog.append({
+    log.append({
       operation: 'Decrypt',
       principal,
       keyId: input.kekId,
@@ -41,5 +43,5 @@ export async function decryptWithGrants(
     });
     throw new AccessDeniedError();
   }
-  return kmsApi.Decrypt(input, principal);
+  return api.Decrypt(input, principal);
 }

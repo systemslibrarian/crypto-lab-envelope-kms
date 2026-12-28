@@ -5,3 +5,6 @@ coverage
 package-lock.json
 # The shared Further reading generator, kept byte-identical with the other Crypto Lab labs.
 scripts/reading-sync.mjs
+# The Python kit has a formatting of its own.
+python
+mutation-evidence-challenge.json

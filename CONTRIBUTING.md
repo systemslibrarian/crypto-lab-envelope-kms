@@ -19,7 +19,7 @@ npm run dev      # http://localhost:5173
 | `npm run build`         | `tsc -b` typecheck + `vite build` to `dist/` |
 | `npm run preview`       | Preview the production build                 |
 | `npm run typecheck`     | TypeScript only, no emit                     |
-| `npm run test`          | Run Vitest once                              |
+| `npm run test`          | Python kit tests, then Vitest once           |
 | `npm run test:watch`    | Vitest in watch mode                         |
 | `npm run test:coverage` | Run Vitest with V8 coverage report           |
 | `npm run lint`          | ESLint over the repo                         |
@@ -36,6 +36,7 @@ src/
   envelope/    seal / open / rewrap glue between crypto and KMS
   kms/         In-memory KMS API, KEK store, hash-chained audit log
   scenarios/   One-shot canned flows used by both UI presets and tests
+  challenge/   The Python Challenge: its rules, its panel and their tests
   ui/          DOM render functions (no framework)
   app.ts       Top-level app rendering and event wiring
   main.ts      Bootstrap + theme toggle

@@ -1,0 +1,40 @@
+{
+  "recordedAt": "2026-12-28T00:23:26.427Z",
+  "testFile": "src/challenge",
+  "sourceSha256": "3c4f066056e9c194c7f1819d3c4c08270eb6c584ec8d7d5331704377daecf11b",
+  "baselineArtifactSha256": "89cc41ccaef13c3ba754a6ed96073f3276ec92c2df5eac9d16f55c3ac9588032",
+  "restoredArtifactSha256": "89cc41ccaef13c3ba754a6ed96073f3276ec92c2df5eac9d16f55c3ac9588032",
+  "mutations": [
+    {
+      "name": "a game with a wrong prediction is won",
+      "file": "src/challenge/scenario-game.ts",
+      "artifactSha256": "1d1433b24439924e9e4212993f5b54e785280f54c895ec4183c1040b5da5dd1c",
+      "failedTest": "is won only when every prediction is right"
+    },
+    {
+      "name": "a wrong prediction counts as right",
+      "file": "src/challenge/scenario-game.ts",
+      "artifactSha256": "34ffccbd44556e6b01e0688122dcff51f9ccbdc453096c598e32321cd256e1d1",
+      "failedTest": "is won only when every prediction is right"
+    },
+    {
+      "name": "the attacker cannot call the KMS",
+      "file": "src/challenge/whose-dek.ts",
+      "artifactSha256": "4a809f3def7e048b5170069d1ef69d873148d4db73c3f6b75c1a47a49e7aab7c",
+      "failedTest": "reproduces every scenario that was worked out by hand, with real key wrapping"
+    },
+    {
+      "name": "a grant check lets every caller in",
+      "file": "src/challenge/whose-dek.ts",
+      "artifactSha256": "64aca2a38cc85d45162bc150c970e1382f72daf6d71a3bd8c9571aa9eca18522",
+      "failedTest": "reproduces every scenario that was worked out by hand, with real key wrapping"
+    },
+    {
+      "name": "the stolen key is always the newest version",
+      "file": "src/challenge/whose-dek.ts",
+      "artifactSha256": "88240c14cd9cfd857301ea052baae4304d3c85f44352d23a4b6a24d16d12adcf",
+      "failedTest": "reproduces every scenario that was worked out by hand, with real key wrapping"
+    }
+  ],
+  "allKilled": true
+}
