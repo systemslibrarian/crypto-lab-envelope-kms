@@ -77,7 +77,8 @@ test.describe('Python Challenge, this lab', () => {
   }) => {
     await page.goto('./');
     await page.locator('#student-code').fill(EXERCISES[0]!.solution);
-    await page.locator('#app .flow-btn').last().click();
+    await page.locator('#create-key').click({ timeout: 15_000 });
+    await expect(page.locator('.key-status')).toHaveAttribute('data-state', 'ready');
     await expect(page.locator('#student-code')).toHaveValue(EXERCISES[0]!.solution);
     await expect(page.locator('.challenge-callout')).toHaveCount(1);
     await expect(page.locator('.exhibit-strip-item').last()).toHaveAttribute('href', '#challenge');
