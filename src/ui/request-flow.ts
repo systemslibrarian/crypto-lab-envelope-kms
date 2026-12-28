@@ -10,7 +10,7 @@ const FLOWS: Record<string, FlowLine[]> = {
     { step: 'Client: AES-256-GCM encrypt plaintext under DEK', bytes: 'iv=12B tag=16B' },
     {
       step: 'Client -> Storage: ciphertext + tag + IV + wrappedDEK + kekId/version (context kept or reconstructed)',
-      bytes: 'object payload + 64B envelope',
+      bytes: 'object payload + 68B + key reference',
     },
   ],
   Decrypt: [

@@ -1,6 +1,5 @@
 # crypto-lab-envelope-kms
 
-[![CI](https://github.com/systemslibrarian/crypto-lab-envelope-kms/actions/workflows/ci.yml/badge.svg)](https://github.com/systemslibrarian/crypto-lab-envelope-kms/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/systemslibrarian/crypto-lab-envelope-kms/actions/workflows/codeql.yml/badge.svg)](https://github.com/systemslibrarian/crypto-lab-envelope-kms/actions/workflows/codeql.yml)
 [![Pages](https://github.com/systemslibrarian/crypto-lab-envelope-kms/actions/workflows/pages.yml/badge.svg)](https://github.com/systemslibrarian/crypto-lab-envelope-kms/actions/workflows/pages.yml)
 
@@ -101,7 +100,7 @@ The Challenge adds:
 
 - 11 unit tests: scenarios worked out by hand and run with the lab's own code, the win and lose check, fresh scenarios, and every refused answer.
 - 15 tests of the Python kit, which run with `npm test` and need only Python 3.10 or newer.
-- 13 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
+- 14 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
 - `npm run test:challenge-mutations`, which makes 5 deliberate mistakes in the rules, one at a time, and requires a named test to fail for each. The record is `mutation-evidence-challenge.json`.
 
 For the key-handle exercises, `npx vitest run src/kms/key-handles.test.ts src/kms/key-handle-search.test.ts` runs the focused models: RFC 3394 fixtures, independent WebCrypto checks, manual-trace controls, deterministic bounded search, cutoff handling, same-value handles, and concrete witness replay. Browser claims independently open the printed challenge, and accessibility/reflow states run through `npm run test:e2e`. The compatibility alias `npm run test:key-handles:mutations` invokes the combined claim-mutation gate described below; use the committed baseline and restore procedure described in the briefs. These checks establish the named behavior within its declared bounds, not an unbounded API-security proof.

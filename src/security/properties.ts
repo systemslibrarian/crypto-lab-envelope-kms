@@ -380,7 +380,7 @@ function wrappedDekIntegrity(mode: PropertyMode): PropertyResult {
 }
 
 /**
- * Rotation re-protects future writes under a new KEK version while leaving old
+ * Rotation protects future writes under a new KEK version while leaving old
  * envelopes readable under the previous (now decrypt-only) version — with zero
  * re-encryption of bulk data. This is the operational reason envelope encryption
  * exists.
@@ -397,10 +397,10 @@ async function rotationPreservesAccess(mode: PropertyMode): Promise<PropertyResu
   const experiment =
     'Seal under v1, rotate the KEK to v2, then re-open the v1 envelope and check where new writes land.';
   const lesson =
-    'Rotating a KEK only re-wraps tiny data keys, never the bulk ciphertext. Old objects ' +
-    'stay readable under the previous (decrypt-only) version, while every new object is ' +
-    'protected by the active version — so one rotation re-protects millions of objects ' +
-    'without touching their ciphertext.';
+    'Rotating a KEK adds a new version. It changes no wrapped data key and no bulk ciphertext. ' +
+    'Old objects stay readable under the previous (decrypt-only) version, while every new object ' +
+    'is protected by the active version. Old objects move to the new version only when their data ' +
+    'keys are wrapped again. That step also leaves the bulk ciphertext as it is.';
 
   const store = new KekStore();
   const { keyId } = store.createKey();

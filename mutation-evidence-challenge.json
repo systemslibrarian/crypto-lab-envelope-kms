@@ -1,38 +1,38 @@
 {
-  "recordedAt": "2026-12-28T00:23:26.427Z",
+  "recordedAt": "2026-12-28T15:59:43.163Z",
   "testFile": "src/challenge",
   "sourceSha256": "3c4f066056e9c194c7f1819d3c4c08270eb6c584ec8d7d5331704377daecf11b",
-  "baselineArtifactSha256": "89cc41ccaef13c3ba754a6ed96073f3276ec92c2df5eac9d16f55c3ac9588032",
-  "restoredArtifactSha256": "89cc41ccaef13c3ba754a6ed96073f3276ec92c2df5eac9d16f55c3ac9588032",
+  "baselineArtifactSha256": "f095315f11a387de6139ebf79a16b1483d2276f29167dd6d0eafa04cc3216af4",
+  "restoredArtifactSha256": "f095315f11a387de6139ebf79a16b1483d2276f29167dd6d0eafa04cc3216af4",
   "mutations": [
     {
       "name": "a game with a wrong prediction is won",
       "file": "src/challenge/scenario-game.ts",
-      "artifactSha256": "1d1433b24439924e9e4212993f5b54e785280f54c895ec4183c1040b5da5dd1c",
+      "artifactSha256": "21961d2d7bc82b53dcffd5c2c76a31bcf71e2896826b5b0d58b60321a597c064",
       "failedTest": "is won only when every prediction is right"
     },
     {
       "name": "a wrong prediction counts as right",
       "file": "src/challenge/scenario-game.ts",
-      "artifactSha256": "34ffccbd44556e6b01e0688122dcff51f9ccbdc453096c598e32321cd256e1d1",
+      "artifactSha256": "500b3219ebb38bf660f72076943c7ffa511b28c5720da1428bdcf2b5510952e7",
       "failedTest": "is won only when every prediction is right"
     },
     {
       "name": "the attacker cannot call the KMS",
       "file": "src/challenge/whose-dek.ts",
-      "artifactSha256": "4a809f3def7e048b5170069d1ef69d873148d4db73c3f6b75c1a47a49e7aab7c",
+      "artifactSha256": "bdd92b048459e869c08b9fc1abb80583d025550a851a54c1bca792ac42bb4311",
       "failedTest": "reproduces every scenario that was worked out by hand, with real key wrapping"
     },
     {
       "name": "a grant check lets every caller in",
       "file": "src/challenge/whose-dek.ts",
-      "artifactSha256": "64aca2a38cc85d45162bc150c970e1382f72daf6d71a3bd8c9571aa9eca18522",
+      "artifactSha256": "2fed66b4ad10e5ac5f6e78230dd3a57a9f443cd07957d331706c1d23c38bb471",
       "failedTest": "reproduces every scenario that was worked out by hand, with real key wrapping"
     },
     {
       "name": "the stolen key is always the newest version",
       "file": "src/challenge/whose-dek.ts",
-      "artifactSha256": "88240c14cd9cfd857301ea052baae4304d3c85f44352d23a4b6a24d16d12adcf",
+      "artifactSha256": "8a50ee7be3e8fdfa70fef4be44efcbe868b4d6cf46292c68d4158a7fe13559c5",
       "failedTest": "reproduces every scenario that was worked out by hand, with real key wrapping"
     }
   ],

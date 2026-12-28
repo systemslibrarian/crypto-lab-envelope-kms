@@ -243,7 +243,7 @@ function envelopePropertyPanel(): string {
 function architectureDiagram(): string {
   return `<section class="panel">
     <h2>Architecture</h2>
-    <p class="panel-lede">A typical envelope-encryption deployment. Bulk data never leaves the client; only short-lived data keys travel to the KMS.</p>
+    <p class="panel-lede">A typical envelope-encryption deployment. Bulk data leaves the client only as ciphertext, and it never goes to the KMS. Only short-lived data keys go between the client and the KMS.</p>
     <svg class="arch-svg" viewBox="0 0 980 280" role="img" aria-label="Envelope encryption architecture: client, KMS, and storage">
       <defs>
         <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
