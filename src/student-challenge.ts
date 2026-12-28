@@ -6,7 +6,7 @@ import { createWhoseDekGame } from './challenge/whose-dek';
 export function mountEnvelopeKmsChallenge(panel: HTMLElement): void {
   mountScenarioPanel(panel, {
     lab: 'envelope-kms',
-    level: 'Beginner',
+    level: 'Intermediate',
     goal: 'Predict whose data keys an attacker gets after stealing one KEK and taking over one caller of the KMS.',
     intro:
       'The two exercises above ask two questions: who may use a key, and what does a stolen key still open? In a real system both questions come together. Here eight tenants share four KEKs in a new way in every game, and each KEK has its own rule for callers. You write the rule that says whose DEKs are exposed, and then the lab runs the attack with real key wrapping and real decryption.',
